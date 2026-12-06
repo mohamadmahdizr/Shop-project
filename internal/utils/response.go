@@ -55,12 +55,12 @@ func BadRequestResponse(c *gin.Context, err error, message string) {
 	ErrorResponse(c, err, message, http.StatusBadRequest)
 }
 
-func UnauthorizedResponse(c *gin.Context, err error, message string) {
-	ErrorResponse(c, err, message, http.StatusUnauthorized)
+func UnauthorizedResponse(c *gin.Context, message string) {
+	ErrorResponse(c, nil, message, http.StatusUnauthorized)
 }
 
-func ForbiddenResponse(c *gin.Context, err error, message string) {
-	ErrorResponse(c, err, message, http.StatusForbidden)
+func ForbiddenResponse(c *gin.Context, message string) {
+	ErrorResponse(c, nil, message, http.StatusForbidden)
 }
 
 func NotFoundResponse(c *gin.Context, err error, message string) {
