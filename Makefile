@@ -16,19 +16,19 @@ run:
 	go run ./cmd/api
 
 dev:
-	go run ./cmd/api
+	go run .\cmd\api
 
 lint:
-	golangci-lint run ./...
+	golangci-lint run .\...
 
 migrate-up:
-	migrate -path db/migrations -database  "postgresql://postgres:password@localhost:5432/shop?sslmode=disable" up
+	migrate -path db\migrations -database  "postgresql://postgres:password@localhost:5432/shop?sslmode=disable" up
 
 migrate-down:
-	migrate -path db/migrations -database  "postgresql://postgres:password@localhost:5432/shop?sslmode=disable" down
+	migrate -path db\migrations -database  "postgresql://postgres:password@localhost:5432/shop?sslmode=disable" down
 
 docker-up:
-	docker compose -f docker/docker-compose.yml up -d
+	docker compose -f docker\docker-compose.yml up -d
 
 docker-down:
-	docker compose -f docker/docker-compose.yml down
+	docker compose -f docker\docker-compose.yml down
