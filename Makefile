@@ -8,6 +8,7 @@ help:
 	@echo " make lint            -run linter on the code base"
 	@echo " make migrate-up      -apply database migrations"
 	@echo " make migrate-down    -Rollback data base migrations"
+	@echo " make format            -run for formatting"
 
 build:
 	go build -o bin/app ./cmd/api
@@ -18,8 +19,12 @@ run:
 dev:
 	go run .\cmd\api
 
-lint:
+lint: format
 	golangci-lint run .\...
+
+format:
+	@gofmt -s -w .
+	@goimports -w .
 
 migrate-up:
 	migrate -path db\migrations -database  "postgresql://postgres:password@localhost:5432/shop?sslmode=disable" up
