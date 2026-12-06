@@ -1,3 +1,4 @@
+// Package main basically do the main things
 package main
 
 import (
@@ -15,7 +16,7 @@ func main() {
 	if err != nil {
 		log.Fatal().Err(err).Msg("failed to load config")
 	}
-	db, err := database.New(cfg.Database)
+	db, err := database.New(&cfg.Database)
 	if err != nil {
 		log.Fatal().Err(err).Msg("failed to connect to database")
 	}
@@ -23,7 +24,11 @@ func main() {
 	if err != nil {
 		log.Fatal().Err(err).Msg("failed to connect to database")
 	}
-	defer mainDB.Close()
+	defer func() {
+		if err := mainDB.Close(); err != nil {
+			log.Error().Err(err).Msg("failed to close main database")
+		}
+	}()
 	gin.SetMode(cfg.Server.GinMode)
-	fmt.Printf("Server is running on port %d\n", cfg.Server.Port)
+	fmt.Printf("Server is running on port %s\n", cfg.Server.Port)
 }

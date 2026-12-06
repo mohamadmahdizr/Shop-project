@@ -1,3 +1,4 @@
+// Package database do the connection job to our db
 package database
 
 import (
@@ -9,7 +10,7 @@ import (
 	"gorm.io/gorm/logger"
 )
 
-func New(cfg config.DatabaseConfig) (*gorm.DB, error) {
+func New(cfg *config.DatabaseConfig) (*gorm.DB, error) {
 	dst := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=%s",
 		cfg.Host, cfg.Username, cfg.Password, cfg.Name, cfg.Port, cfg.SSLMode)
 	db, err := gorm.Open(postgres.Open(dst), &gorm.Config{
