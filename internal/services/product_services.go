@@ -177,3 +177,7 @@ func (p *ProductServices) UpdateProduct(id uint, req *dto.UpdateProductRequest) 
 	}
 	return p.GetProduct(product.ID)
 }
+
+func (p *ProductServices) DeleteProduct(id uint) error {
+	return p.db.Delete(&models.Product{}, id).Error
+}
