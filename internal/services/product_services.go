@@ -2,9 +2,11 @@ package services
 
 import (
 	"errors"
+	"math"
 
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/models"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
 	"gorm.io/gorm"
 )
 
@@ -72,4 +74,106 @@ func (p *ProductServices) UpdateCategory(id uint, req *dto.UpdateCategoryRequest
 
 func (p *ProductServices) DeleteCategory(id uint) error {
 	return p.db.Delete(&models.Category{}, id).Error
+}
+
+func (p *ProductServices) ConvertToProductResponse(product *models.Product) dto.ProductResponse {
+	images := make([]dto.ProductImageResponse, len(product.Images))
+	for i := range images {
+		images[i] = dto.ProductImageResponse{
+			ID:        product.Images[i].ID,
+			URL:       product.Images[i].URL,
+			AltText:   product.Images[i].AltText,
+			IsPrimary: product.Images[i].IsPrimary,
+		}
+	}
+	return dto.ProductResponse{
+		ID:          product.ID,
+		Name:        product.Name,
+		Description: product.Description,
+		SKU:         product.SKU,
+		Stock:       product.Stock,
+		IsActive:    product.IsActive,
+		Images:      images,
+		CategoryID:  product.CategoryID,
+		Category: dto.CategoryResponse{
+			ID:          product.Category.ID,
+			Name:        product.Category.Name,
+			Description: product.Category.Description,
+			IsActive:    product.Category.IsActive,
+		},
+	}
+}
+
+func (p *ProductServices) CreateProduct(req *dto.CreateProductRequest) (*dto.ProductResponse, error) {
+	product := models.Product{
+		Name:        req.Name,
+		Description: req.Description,
+		SKU:         req.SKU,
+		CategoryID:  req.CategoryID,
+		Stock:       req.Stock,
+		Price:       req.Price,
+	}
+	if err := p.db.Create(&product).Error; err != nil {
+		return nil, errors.New("error creating Product")
+	}
+	return p.GetProduct(product.ID)
+}
+
+func (p *ProductServices) GetProduct(id uint) (*dto.ProductResponse, error) {
+	var product models.Product
+	if err := p.db.Preload("Category").Preload("Images").
+		Where("id = ?", id).First(&product).Error; err != nil {
+		return nil, errors.New("error getting Product")
+	}
+	response := p.ConvertToProductResponse(&product)
+	return &response, nil
+}
+
+func (p *ProductServices) GetProducts(page, limit int) ([]dto.ProductResponse, *utils.PeginationMeta, error) {
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 {
+		limit = 10
+	}
+	offset := (page - 1) * limit
+	var total int64
+	var products []models.Product
+	p.db.Where("is_active = ?", true).Count(&total)
+	if err := p.db.Preload("Category").Preload("Images").
+		Where("is_active = ?", true).
+		Offset(offset).Limit(limit).Find(&products).Error; err != nil {
+		return nil, nil, errors.New("error getting Products")
+	}
+	totalPages := int(math.Ceil(float64(total) / float64(limit)))
+	paginationData := &utils.PeginationMeta{
+		Total:      total,
+		TotalPages: totalPages,
+		Limit:      limit,
+		Page:       page,
+	}
+	response := make([]dto.ProductResponse, len(products))
+	for i := range products {
+		response[i] = p.ConvertToProductResponse(&products[i])
+	}
+	return response, paginationData, nil
+}
+
+func (p *ProductServices) UpdateProduct(id uint, req *dto.UpdateProductRequest) (*dto.ProductResponse, error) {
+	var product models.Product
+	if err := p.db.Where("id = ?", id).First(&product).Error; err != nil {
+		return nil, errors.New("error getting Product")
+	}
+	product.Name = req.Name
+	product.Description = req.Description
+	product.Stock = req.Stock
+	product.CategoryID = req.CategoryID
+	product.Price = req.Price
+	if req.IsActive != nil {
+		product.IsActive = *req.IsActive
+	}
+	if err := p.db.Save(&product).Error; err != nil {
+		return nil, errors.New("error updating Product")
+	}
+	return p.GetProduct(product.ID)
 }
