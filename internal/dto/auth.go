@@ -2,7 +2,7 @@ package dto
 
 type RegisterRequest struct {
 	Email     string `json:"email" binding:"required,email"`
-	Password  string `json:"password" binding:"required,password,min=8,max=24"`
+	Password  string `json:"password" binding:"required,min=8,max=24"`
 	FirstName string `json:"first_name" binding:"required,max=30"`
 	LastName  string `json:"last_name" binding:"required,max=30"`
 	Phone     string `json:"phone" binding:"max=20"`
@@ -10,11 +10,11 @@ type RegisterRequest struct {
 
 type LoginRequest struct {
 	Email    string `json:"email" binding:"required,email"`
-	Password string `json:"password" binding:"required,password,min=8,max=24"`
+	Password string `json:"password" binding:"required,min=8,max=24"`
 }
 
 type RefreshTokenRequest struct {
-	RefreshToken string `json:"refresh_token" binding:"required,refresh_token"`
+	RefreshToken string `json:"refresh_token" binding:"required"`
 }
 
 type AuthResponse struct {

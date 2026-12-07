@@ -26,8 +26,8 @@ func NewAuthService(db *gorm.DB, config *config.Config) *AuthService {
 
 func (as *AuthService) Register(req *dto.RegisterRequest) (*dto.AuthResponse, error) {
 	var existingUser models.User
-	if err := as.db.Where("email = ?", req.Email).First(&existingUser).Error; err != nil {
-		return nil, err
+	if err := as.db.Where("email = ?", req.Email).First(&existingUser).Error; err == nil {
+		return nil, errors.New("user already exists")
 	}
 
 	hashedPassword, err := utils.HashPassword(req.Password)
@@ -84,7 +84,7 @@ func (as *AuthService) RefreshToken(req *dto.RefreshTokenRequest) (*dto.AuthResp
 }
 
 func (as *AuthService) Logout(refreshToken string) error {
-	return as.db.Where("refresh_token = ?", refreshToken).Delete(&models.RefreshToken{}).Error
+	return as.db.Where("token = ?", refreshToken).Delete(&models.RefreshToken{}).Error
 }
 
 func (as *AuthService) generateAuthResponse(user *models.User) (*dto.AuthResponse, error) {
