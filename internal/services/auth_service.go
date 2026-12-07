@@ -1,0 +1,115 @@
+package services
+
+import (
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/mohamadmahdizr/RestAPIProject/internal/config"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/models"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
+	"gorm.io/gorm"
+)
+
+type AuthService struct {
+	db     *gorm.DB
+	config *config.Config
+}
+
+func NewAuthService(db *gorm.DB, config *config.Config) *AuthService {
+	return &AuthService{
+		db:     db,
+		config: config,
+	}
+}
+
+func (as *AuthService) Register(req *dto.RegisterRequest) (*dto.AuthResponse, error) {
+	var exsitingUser models.User
+	if err := as.db.Where("email = ?", req.Email).First(&exsitingUser).Error; err != nil {
+		return nil, err
+	}
+
+	hashedPassword, err := utils.HashPassword(req.Password)
+	if err != nil {
+		return nil, err
+	}
+
+	user := models.User{
+		FirstName: req.FirstName,
+		LastName:  req.LastName,
+		Email:     req.Email,
+		Password:  hashedPassword,
+		Phone:     req.Phone,
+		Role:      models.UserRoleCustomer,
+	}
+	if err := as.db.Create(&user).Error; err != nil {
+		return nil, err
+	}
+
+	cart := models.Cart{UserID: user.ID}
+	if err := as.db.Create(&cart).Error; err != nil {
+		fmt.Printf("Error creating cart: %v\n", err)
+	}
+	return as.generateAuthResponse(&user)
+}
+
+func (as *AuthService) Login(request *dto.LoginRequest) (*dto.AuthResponse, error) {
+	var user models.User
+	if err := as.db.Where("email = ? AND is_active = ?", request.Email, true).First(&user).Error; err != nil {
+		return nil, err
+	}
+	if !utils.VerifyPassword(request.Password, user.Password) {
+		return nil, errors.New("invalid password")
+	}
+
+	return as.generateAuthResponse(&user)
+}
+
+func (as *AuthService) RefreshToken(req *dto.RefreshTokenRequest) (*dto.AuthResponse, error) {
+	claims, err := utils.ValidateToken(req.RefreshToken, as.config.JWT.Secret)
+	if err != nil {
+		return nil, errors.New("invalid refresh token")
+	}
+	var RefreshToken models.RefreshToken
+	if err := as.db.Where("token = ? AND expires_at > ?", req.RefreshToken, claims.ExpiresAt).First(&RefreshToken).Error; err != nil {
+		return nil, errors.New("refresh token not found or expired")
+	}
+	var user models.User
+	if err := as.db.Where("email = ?", claims.Email).First(&user).Error; err != nil {
+		return nil, errors.New("user not found")
+	}
+	as.db.Delete(&RefreshToken)
+	return as.generateAuthResponse(&user)
+}
+
+func (as *AuthService) Logout(refreshToken string) error {
+	return as.db.Where("refresh_token = ?", refreshToken).Delete(&models.RefreshToken{}).Error
+}
+
+func (as *AuthService) generateAuthResponse(user *models.User) (*dto.AuthResponse, error) {
+	accessToken, refreshToken, err := utils.GenerateTokenPair(&as.config.JWT, user.ID,
+		user.Email, string(user.Role))
+	if err != nil {
+		return nil, err
+	}
+	refreshTokenModel := models.RefreshToken{
+		UserID:    user.ID,
+		Token:     refreshToken,
+		ExpiresAt: time.Now().Add(as.config.JWT.RefreshTokenExpires),
+	}
+	as.db.Create(&refreshTokenModel)
+	return &dto.AuthResponse{
+		AccessToken:  accessToken,
+		RefreshToken: refreshToken,
+		User: dto.UserResponse{
+			ID:        user.ID,
+			Email:     user.Email,
+			FirstName: user.FirstName,
+			LastName:  user.LastName,
+			Phone:     user.Phone,
+			Role:      string(user.Role),
+			IsActive:  user.IsActive,
+		},
+	}, nil
+}
