@@ -32,6 +32,18 @@ func (s *Server) SetupRoutes() *gin.Engine {
 	router.Use(s.corsMiddleware())
 	// Routes
 	router.GET("/health", s.healthCheck)
+
+	api := router.Group("/api/v1")
+	{
+		auth := api.Group("/auth")
+		{ //nolint:gocritic  //readibility
+			auth.POST("/register", s.register)
+			auth.POST("/login", s.login)
+			auth.POST("/refresh", s.refreshToken)
+			auth.POST("/logout", s.logout)
+		}
+	}
+
 	return router
 }
 
