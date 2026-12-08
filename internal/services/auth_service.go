@@ -43,7 +43,7 @@ func (as *AuthService) Register(req *dto.RegisterRequest) (*dto.AuthResponse, er
 		Phone:     req.Phone,
 		Role:      models.UserRoleCustomer,
 	}
-	if err := as.db.Create(&user).Error; err != nil {
+	if err := as.db.Omit("is_active").Create(&user).Error; err != nil {
 		return nil, err
 	}
 

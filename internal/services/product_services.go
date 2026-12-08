@@ -7,16 +7,19 @@ import (
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/models"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
+	"github.com/rs/zerolog"
 	"gorm.io/gorm"
 )
 
 type ProductServices struct {
-	db *gorm.DB
+	db  *gorm.DB
+	log *zerolog.Logger
 }
 
-func NewProductServices(db *gorm.DB) *ProductServices {
+func NewProductServices(db *gorm.DB, Log *zerolog.Logger) *ProductServices {
 	return &ProductServices{
-		db: db,
+		db:  db,
+		log: Log,
 	}
 }
 
@@ -25,7 +28,7 @@ func (p *ProductServices) CreateCategory(req *dto.CreateCategoryRequest) (*dto.C
 		Name:        req.Name,
 		Description: req.Description,
 	}
-	if err := p.db.Create(&category).Error; err != nil {
+	if err := p.db.Omit("is_active").Create(&category).Error; err != nil {
 		return nil, errors.New("error creating Category")
 	}
 	return &dto.CategoryResponse{
@@ -113,7 +116,7 @@ func (p *ProductServices) CreateProduct(req *dto.CreateProductRequest) (*dto.Pro
 		Stock:       req.Stock,
 		Price:       req.Price,
 	}
-	if err := p.db.Create(&product).Error; err != nil {
+	if err := p.db.Omit("is_active").Create(&product).Error; err != nil {
 		return nil, errors.New("error creating Product")
 	}
 	return p.GetProduct(product.ID)
