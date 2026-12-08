@@ -52,13 +52,13 @@ func (s *Server) SetupRoutes() *gin.Engine {
 			}
 
 			categories := protected.Group("/categories")
-			{
+			{ //nolint:gocritic  //readibility
 				categories.POST("/", s.adminMiddleware(), s.createCategory)
 				categories.PUT("/:id", s.adminMiddleware(), s.updateCategory)
 				categories.DELETE("/:id", s.adminMiddleware(), s.deleteCategory)
 			}
 			products := protected.Group("/products")
-			{
+			{ //nolint:gocritic  //readibility
 				products.POST("/", s.adminMiddleware(), s.createProduct)
 				products.PUT("/id", s.adminMiddleware(), s.updateProduct)
 				products.DELETE("/:id", s.adminMiddleware(), s.deleteProduct)
