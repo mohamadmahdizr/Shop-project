@@ -17,6 +17,7 @@ type Server struct {
 	authService    *services.AuthService
 	productService *services.ProductServices
 	userServices   *services.UserService
+	uploadService  *services.UploadService
 }
 
 func New(cfg *config.Config,
@@ -24,7 +25,8 @@ func New(cfg *config.Config,
 	logger *zerolog.Logger,
 	Aservice *services.AuthService,
 	Pservice *services.ProductServices,
-	Uservice *services.UserService) *Server {
+	Uservice *services.UserService,
+	UploadService *services.UploadService) *Server {
 	return &Server{
 		config:         cfg,
 		db:             db,
@@ -32,6 +34,7 @@ func New(cfg *config.Config,
 		authService:    Aservice,
 		productService: Pservice,
 		userServices:   Uservice,
+		uploadService:  UploadService,
 	}
 }
 

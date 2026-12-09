@@ -16,6 +16,7 @@ import (
 	"github.com/mohamadmahdizr/RestAPIProject/internal/config"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/database"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/logger"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/providers"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/services"
 )
 
@@ -42,7 +43,8 @@ func main() {
 	authService := services.NewAuthService(db, cfg)
 	productService := services.NewProductServices(db, &log)
 	userServices := services.NewUserService(db)
-	srv := Server.New(cfg, db, &log, authService, productService, userServices)
+	uploadService := services.NewUploadService(providers.NewLocalUploadProvider(cfg.Upload.Path))
+	srv := Server.New(cfg, db, &log, authService, productService, userServices, uploadService)
 	router := srv.SetupRoutes()
 	httpServer := &http.Server{
 		Addr:         fmt.Sprintf(":%s", cfg.Server.Port),

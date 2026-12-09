@@ -5,8 +5,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
-	"github.com/mohamadmahdizr/RestAPIProject/internal/providers"
-	"github.com/mohamadmahdizr/RestAPIProject/internal/services"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
 )
 
@@ -151,10 +149,8 @@ func (s *Server) uploadProductImage(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid image file")
 		return
 	}
-	uploadProvider := providers.NewLocalUploadProvider(s.config.Upload.Path)
-	uploadServices := services.NewUploadService(uploadProvider)
 
-	url, err := uploadServices.UploadProductImage(file, uint(id))
+	url, err := s.uploadService.UploadProductImage(file, uint(id))
 	if err != nil {
 		utils.InternalServerErrorResponse(c, err, "UploadProductImage failed")
 		return
