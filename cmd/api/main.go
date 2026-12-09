@@ -16,6 +16,7 @@ import (
 	"github.com/mohamadmahdizr/RestAPIProject/internal/config"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/database"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/logger"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/services"
 )
 
 func main() {
@@ -38,8 +39,10 @@ func main() {
 		}
 	}()
 	gin.SetMode(cfg.Server.GinMode)
-
-	srv := Server.New(cfg, db, &log)
+	authService := services.NewAuthService(db, cfg)
+	productService := services.NewProductServices(db, &log)
+	userServices := services.NewUserService(db)
+	srv := Server.New(cfg, db, &log, authService, productService, userServices)
 	router := srv.SetupRoutes()
 	httpServer := &http.Server{
 		Addr:         fmt.Sprintf(":%s", cfg.Server.Port),

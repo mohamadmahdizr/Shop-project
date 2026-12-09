@@ -5,7 +5,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
-	"github.com/mohamadmahdizr/RestAPIProject/internal/services"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
 )
 
@@ -15,8 +14,7 @@ func (s *Server) createCategory(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Category")
 		return
 	}
-	productService := services.NewProductServices(s.db, s.logger)
-	response, err := productService.CreateCategory(&category)
+	response, err := s.productService.CreateCategory(&category)
 	if err != nil {
 		utils.InternalServerErrorResponse(c, err, "CreateCategory failed")
 	}
@@ -24,8 +22,7 @@ func (s *Server) createCategory(c *gin.Context) {
 }
 
 func (s *Server) getCategories(c *gin.Context) {
-	productService := services.NewProductServices(s.db, s.logger)
-	response, err := productService.GetCategory()
+	response, err := s.productService.GetCategory()
 	if err != nil {
 		utils.InternalServerErrorResponse(c, err, "GetCategory failed")
 		return
@@ -44,8 +41,7 @@ func (s *Server) updateCategory(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Category")
 		return
 	}
-	productService := services.NewProductServices(s.db, s.logger)
-	response, err := productService.UpdateCategory(uint(id), &category)
+	response, err := s.productService.UpdateCategory(uint(id), &category)
 	if err != nil {
 		utils.InternalServerErrorResponse(c, err, "UpdateCategory failed")
 		return
@@ -59,8 +55,7 @@ func (s *Server) deleteCategory(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Category ID")
 		return
 	}
-	productService := services.NewProductServices(s.db, s.logger)
-	if err := productService.DeleteCategory(uint(id)); err != nil {
+	if err := s.productService.DeleteCategory(uint(id)); err != nil {
 		utils.InternalServerErrorResponse(c, err, "DeleteCategory failed")
 		return
 	}
@@ -73,8 +68,8 @@ func (s *Server) createProduct(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Category")
 		return
 	}
-	productService := services.NewProductServices(s.db, s.logger)
-	response, err := productService.CreateProduct(&product)
+
+	response, err := s.productService.CreateProduct(&product)
 	if err != nil {
 		utils.InternalServerErrorResponse(c, err, "CreateProduct failed")
 		return
@@ -85,8 +80,8 @@ func (s *Server) createProduct(c *gin.Context) {
 func (s *Server) getProducts(c *gin.Context) {
 	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "1"))
-	productService := services.NewProductServices(s.db, s.logger)
-	response, peginationMeta, err := productService.GetProducts(page, limit)
+
+	response, peginationMeta, err := s.productService.GetProducts(page, limit)
 	if err != nil {
 		utils.InternalServerErrorResponse(c, err, "GetProducts failed")
 		return
@@ -105,8 +100,8 @@ func (s *Server) updateProduct(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Category")
 		return
 	}
-	productService := services.NewProductServices(s.db, s.logger)
-	response, err := productService.UpdateProduct(uint(id), &product)
+
+	response, err := s.productService.UpdateProduct(uint(id), &product)
 	if err != nil {
 		utils.InternalServerErrorResponse(c, err, "UpdateProduct failed")
 		return
@@ -120,8 +115,8 @@ func (s *Server) deleteProduct(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Category ID")
 		return
 	}
-	productService := services.NewProductServices(s.db, s.logger)
-	if err := productService.DeleteProduct(uint(id)); err != nil {
+
+	if err := s.productService.DeleteProduct(uint(id)); err != nil {
 		utils.InternalServerErrorResponse(c, err, "DeleteProduct failed")
 		return
 	}
@@ -134,8 +129,8 @@ func (s *Server) getProduct(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Category ID")
 		return
 	}
-	productService := services.NewProductServices(s.db, s.logger)
-	response, err := productService.GetProduct(uint(id))
+
+	response, err := s.productService.GetProduct(uint(id))
 	if err != nil {
 		utils.InternalServerErrorResponse(c, err, "GetProduct failed")
 		return

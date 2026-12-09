@@ -3,7 +3,6 @@ package Server
 import (
 	"github.com/gin-gonic/gin"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
-	"github.com/mohamadmahdizr/RestAPIProject/internal/services"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
 )
 
@@ -13,8 +12,7 @@ func (s *Server) register(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Request")
 		return
 	}
-	authService := services.NewAuthService(s.db, s.config)
-	response, err := authService.Register(&req)
+	response, err := s.authService.Register(&req)
 	if err != nil {
 		utils.BadRequestResponse(c, err, "Invalid Request")
 		return
@@ -28,8 +26,7 @@ func (s *Server) login(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Request")
 		return
 	}
-	authService := services.NewAuthService(s.db, s.config)
-	response, err := authService.Login(&req)
+	response, err := s.authService.Login(&req)
 	if err != nil {
 		utils.BadRequestResponse(c, err, "Invalid Request")
 		return
@@ -43,8 +40,7 @@ func (s *Server) refreshToken(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Request")
 		return
 	}
-	authService := services.NewAuthService(s.db, s.config)
-	response, err := authService.RefreshToken(&req)
+	response, err := s.authService.RefreshToken(&req)
 	if err != nil {
 		utils.BadRequestResponse(c, err, "Invalid Request")
 		return
@@ -58,8 +54,7 @@ func (s *Server) logout(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Request")
 		return
 	}
-	authService := services.NewAuthService(s.db, s.config)
-	err := authService.Logout(refreshToken.RefreshToken)
+	err := s.authService.Logout(refreshToken.RefreshToken)
 	if err != nil {
 		utils.BadRequestResponse(c, err, "Invalid Request")
 		return
@@ -69,9 +64,8 @@ func (s *Server) logout(c *gin.Context) {
 
 func (s *Server) GetProfile(c *gin.Context) {
 	userID := c.GetUint("user_id")
-	userService := services.NewUserService(s.db)
 
-	profile, err := userService.GetProfile(userID)
+	profile, err := s.userServices.GetProfile(userID)
 	if err != nil {
 		utils.BadRequestResponse(c, err, "user not found")
 		return
@@ -86,8 +80,7 @@ func (s *Server) UpdateProfile(c *gin.Context) {
 		utils.BadRequestResponse(c, err, "Invalid Request")
 		return
 	}
-	userService := services.NewUserService(s.db)
-	profile, err := userService.UpdateProfile(userID, &req)
+	profile, err := s.userServices.UpdateProfile(userID, &req)
 	if err != nil {
 		utils.BadRequestResponse(c, err, "error updating profile")
 		return
