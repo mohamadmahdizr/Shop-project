@@ -5,6 +5,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/providers"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/services"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
 )
 
@@ -136,4 +138,30 @@ func (s *Server) getProduct(c *gin.Context) {
 		return
 	}
 	utils.SuccessResponse(c, response, "GetProduct success")
+}
+
+func (s *Server) uploadProductImage(c *gin.Context) {
+	id, err := strconv.ParseUint(c.Param("id"), 10, 32)
+	if err != nil {
+		utils.BadRequestResponse(c, err, "Invalid Category ID")
+		return
+	}
+	file, err := c.FormFile("image")
+	if err != nil {
+		utils.BadRequestResponse(c, err, "Invalid image file")
+		return
+	}
+	uploadProvider := providers.NewLocalUploadProvider(s.config.Upload.Path)
+	uploadServices := services.NewUploadService(uploadProvider)
+
+	url, err := uploadServices.UploadProductImage(file, uint(id))
+	if err != nil {
+		utils.InternalServerErrorResponse(c, err, "UploadProductImage failed")
+		return
+	}
+	if err := s.productService.AddProductImages(uint(id), url, file.Filename); err != nil {
+		utils.InternalServerErrorResponse(c, err, "AddProductImages failed")
+		return
+	}
+	utils.SuccessResponse(c, map[string]string{"url": url}, "AddProductImages success")
 }

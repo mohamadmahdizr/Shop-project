@@ -5,6 +5,7 @@ CREATE TABLE product_images(
     url VARCHAR(255) NOT NULL ,
     is_primary BOOLEAN DEFAULT false,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    alt_text VARCHAR(255) NOT NULL,
   deleted_at TIMESTAMP WITH TIME ZONE
 );
 

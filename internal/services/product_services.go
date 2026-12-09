@@ -184,3 +184,17 @@ func (p *ProductServices) UpdateProduct(id uint, req *dto.UpdateProductRequest) 
 func (p *ProductServices) DeleteProduct(id uint) error {
 	return p.db.Delete(&models.Product{}, id).Error
 }
+
+func (p *ProductServices) AddProductImages(productID uint, url, AltText string) error {
+	var count int64
+	if err := p.db.Model(&models.ProductImage{}).Where("id = ?", productID).Count(&count).Error; err != nil {
+		return err
+	}
+	img := models.ProductImage{
+		ProductID: productID,
+		URL:       url,
+		AltText:   AltText,
+		IsPrimary: count == 0,
+	}
+	return p.db.Create(&img).Error
+}

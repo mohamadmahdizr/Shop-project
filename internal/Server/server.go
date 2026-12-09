@@ -44,7 +44,7 @@ func (s *Server) SetupRoutes() *gin.Engine {
 	router.Use(s.corsMiddleware())
 	// Routes
 	router.GET("/health", s.healthCheck)
-
+	router.Static("/uploads", "./uploads")
 	api := router.Group("/api/v1")
 	{
 		auth := api.Group("/auth")
@@ -74,6 +74,7 @@ func (s *Server) SetupRoutes() *gin.Engine {
 				products.POST("/", s.adminMiddleware(), s.createProduct)
 				products.PUT("/id", s.adminMiddleware(), s.updateProduct)
 				products.DELETE("/:id", s.adminMiddleware(), s.deleteProduct)
+				products.POST("/:id/image", s.adminMiddleware(), s.uploadProductImage)
 			}
 		}
 		api.GET("/categories", s.getCategories)
