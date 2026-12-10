@@ -82,6 +82,14 @@ func (s *Server) SetupRoutes() *gin.Engine {
 				products.DELETE("/:id", s.adminMiddleware(), s.deleteProduct)
 				products.POST("/:id/image", s.adminMiddleware(), s.uploadProductImage)
 			}
+
+			cart := protected.Group("/cart")
+			{ //nolint:gocritic  //readibility
+				cart.GET("/", s.getCartItems)
+				cart.POST("/additems", s.addToCart)
+				cart.PUT("/items/:id", s.updateCart)
+				cart.DELETE("/items/:id", s.deleteFromCart)
+			}
 		}
 		api.GET("/categories", s.getCategories)
 		api.GET("/products/:id", s.getProduct)

@@ -8,7 +8,7 @@ import (
 	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
 )
 
-func (s *Server) AddToCart(c *gin.Context) {
+func (s *Server) addToCart(c *gin.Context) {
 	userID := c.GetUint("user_id")
 	var req dto.AddToCartRequest
 	if err := c.ShouldBind(&req); err != nil {
@@ -23,7 +23,7 @@ func (s *Server) AddToCart(c *gin.Context) {
 	utils.CreatedResponse(c, response, "Item Added Successfully")
 }
 
-func (s *Server) DeleteFromCart(c *gin.Context) {
+func (s *Server) deleteFromCart(c *gin.Context) {
 	itemID, err := strconv.ParseUint(c.Param("item_id"), 10, 32)
 	if err != nil {
 		utils.BadRequestResponse(c, err, "Invalid Item ID")
@@ -37,7 +37,7 @@ func (s *Server) DeleteFromCart(c *gin.Context) {
 	}
 }
 
-func (s *Server) UpdateCart(c *gin.Context) {
+func (s *Server) updateCart(c *gin.Context) {
 	itemID, err := strconv.ParseUint(c.Param("item_id"), 10, 32)
 	if err != nil {
 		utils.BadRequestResponse(c, err, "Invalid Item ID")
@@ -57,7 +57,7 @@ func (s *Server) UpdateCart(c *gin.Context) {
 	utils.SuccessResponse(c, response, "Item Updated Successfully")
 }
 
-func (s *Server) GetCartItems(c *gin.Context) {
+func (s *Server) getCartItems(c *gin.Context) {
 	userID := c.GetUint("user_id")
 	response, err := s.cartService.GetCart(userID)
 	if err != nil {
