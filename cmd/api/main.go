@@ -15,6 +15,7 @@ import (
 	"github.com/mohamadmahdizr/RestAPIProject/internal/Server"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/config"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/database"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/interfaces"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/logger"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/providers"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/services"
@@ -43,7 +44,15 @@ func main() {
 	authService := services.NewAuthService(db, cfg)
 	productService := services.NewProductServices(db, &log)
 	userServices := services.NewUserService(db)
-	uploadService := services.NewUploadService(providers.NewLocalUploadProvider(cfg.Upload.Path))
+
+	var uploadProvider interfaces.UploadProvider
+	if cfg.Upload.Provider == "s3" {
+		uploadProvider = providers.NewS3Provider(cfg)
+	} else {
+		uploadProvider = providers.NewLocalUploadProvider(cfg.Upload.Path)
+	}
+
+	uploadService := services.NewUploadService(uploadProvider)
 	srv := Server.New(cfg, db, &log, authService, productService, userServices, uploadService)
 	router := srv.SetupRoutes()
 	httpServer := &http.Server{

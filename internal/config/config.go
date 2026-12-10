@@ -44,8 +44,9 @@ type AWSConfig struct {
 }
 
 type UploadConfig struct {
-	Path    string
-	MaxSize int64
+	Path     string
+	MaxSize  int64
+	Provider string
 }
 
 func getEnv(key, defaultValue string) string {
@@ -88,8 +89,9 @@ func Load() (*Config, error) {
 			S3Endpoint:      getEnv("AWS_S3_ENDPOINT", ""),
 		},
 		Upload: UploadConfig{
-			Path:    getEnv("UPLOAD_PATH", ""),
-			MaxSize: maxUploadSize,
+			Path:     getEnv("UPLOAD_PATH", ""),
+			MaxSize:  maxUploadSize,
+			Provider: getEnv("UPLOAD_PROVIDER", "local"),
 		},
 	}, nil
 }
