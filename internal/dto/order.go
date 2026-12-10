@@ -2,7 +2,7 @@ package dto
 
 type AddToCartRequest struct {
 	ProductID uint `json:"product_id" binding:"required"`
-	Quantity  int  `json:"quantity" binding:"required,min=1"`
+	Quantity  uint `json:"quantity" binding:"required,min=1"`
 }
 
 type UpdateCartItemRequest struct {
@@ -18,7 +18,7 @@ type CartResponse struct {
 type CartItemResponse struct {
 	ID       uint            `json:"id"`
 	Product  ProductResponse `json:"product"`
-	Quantity int             `json:"quantity"`
+	Quantity uint            `json:"quantity"`
 	Subtotal float64         `json:"subtotal"`
 }
 

@@ -23,18 +23,18 @@ type Server struct {
 func New(cfg *config.Config,
 	db *gorm.DB,
 	logger *zerolog.Logger,
-	Aservice *services.AuthService,
-	Pservice *services.ProductServices,
-	Uservice *services.UserService,
-	UploadService *services.UploadService) *Server {
+	authServiceInp *services.AuthService,
+	productServiceInp *services.ProductServices,
+	userServiceInp *services.UserService,
+	uploadServiceInp *services.UploadService) *Server {
 	return &Server{
 		config:         cfg,
 		db:             db,
 		logger:         logger,
-		authService:    Aservice,
-		productService: Pservice,
-		userServices:   Uservice,
-		uploadService:  UploadService,
+		authService:    authServiceInp,
+		productService: productServiceInp,
+		userServices:   userServiceInp,
+		uploadService:  uploadServiceInp,
 	}
 }
 

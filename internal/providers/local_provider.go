@@ -18,7 +18,7 @@ func NewLocalUploadProvider(basePath string) *LocalUploadProvider {
 func (p *LocalUploadProvider) UploadFile(file *multipart.FileHeader, path string) (string, error) {
 	filePath := filepath.Join(p.basePath, path)
 
-	if err := os.MkdirAll(filepath.Dir(filePath), 0755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(filePath), 0o755); err != nil {
 		return "", err
 	}
 
@@ -26,13 +26,17 @@ func (p *LocalUploadProvider) UploadFile(file *multipart.FileHeader, path string
 	if err != nil {
 		return "", err
 	}
-	defer src.Close()
+	defer func() {
+		_ = src.Close()
+	}()
 
 	dst, err := os.Create(filePath)
 	if err != nil {
 		return "", err
 	}
-	defer dst.Close()
+	defer func() {
+		_ = dst.Close()
+	}()
 	if _, err = dst.ReadFrom(src); err != nil {
 		return "", err
 	}

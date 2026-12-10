@@ -50,7 +50,9 @@ func (s *S3Provider) UploadFile(file *multipart.FileHeader, path string) (string
 	if err != nil {
 		return "", err
 	}
-	defer src.Close()
+	defer func() {
+		_ = src.Close()
+	}()
 	result, err := s.uploader.UploadObject(context.TODO(), &transfermanager.UploadObjectInput{
 		Bucket: aws.String(s.bucket),
 		Key:    aws.String(path),
