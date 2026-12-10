@@ -6,6 +6,7 @@ import (
 	"mime/multipart"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/mohamadmahdizr/RestAPIProject/internal/interfaces"
 )
@@ -23,7 +24,9 @@ func (p *UploadService) UploadProductImage(file *multipart.FileHeader, productID
 	if !p.isValid(ext) {
 		return "", errors.New("invalid file type")
 	}
-	path := fmt.Sprintf("products/%d/%s", productID, ext)
+
+	fileName := fmt.Sprintf("%d%s", time.Now().UnixNano(), ext)
+	path := fmt.Sprintf("products/%d/%s", productID, fileName)
 
 	return p.provider.UploadFile(file, path)
 }
