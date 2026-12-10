@@ -8,17 +8,17 @@ import (
 	"gorm.io/gorm"
 )
 
-type cartService struct {
+type CartService struct {
 	db *gorm.DB
 }
 
-func NewCartService(db *gorm.DB) *cartService {
-	return &cartService{
+func NewCartService(db *gorm.DB) *CartService {
+	return &CartService{
 		db: db,
 	}
 }
 
-func (c *cartService) GetCart(userID uint) (*dto.CartResponse, error) {
+func (c *CartService) GetCart(userID uint) (*dto.CartResponse, error) {
 	var cart models.Cart
 	if err := c.db.Preload("CartItems.Product.Category").
 		Where("user_id = ?", userID).First(&cart).Error; err != nil {
@@ -27,7 +27,7 @@ func (c *cartService) GetCart(userID uint) (*dto.CartResponse, error) {
 	return c.convertToCartResponse(&cart), nil
 }
 
-func (c *cartService) AddToCart(userID uint, req *dto.AddToCartRequest) (*dto.CartResponse, error) {
+func (c *CartService) AddToCart(userID uint, req *dto.AddToCartRequest) (*dto.CartResponse, error) {
 	var product models.Product
 	if err := c.db.Where("id = ?", req.ProductID).First(&product).Error; err != nil {
 		return nil, errors.New("product not found")
@@ -69,7 +69,7 @@ func (c *cartService) AddToCart(userID uint, req *dto.AddToCartRequest) (*dto.Ca
 	return c.GetCart(userID)
 }
 
-func (c *cartService) UpdateCartItem(userID, itemID uint, req *dto.UpdateCartItemRequest) (*dto.CartResponse, error) {
+func (c *CartService) UpdateCartItem(userID, itemID uint, req *dto.UpdateCartItemRequest) (*dto.CartResponse, error) {
 	var cartItems models.CartItem
 	if err := c.db.Joins("JION carts ON cart_items.cart_id = carts.id").
 		Where("cart_items.id = ? AND cart.user_id = ?", itemID, userID).
@@ -91,13 +91,13 @@ func (c *cartService) UpdateCartItem(userID, itemID uint, req *dto.UpdateCartIte
 	return c.GetCart(userID)
 }
 
-func (c *cartService) DeleteCartItem(userID, itemID uint) error {
+func (c *CartService) DeleteCartItem(userID, itemID uint) error {
 	return c.db.Joins("JION cart_items.cart_id = carts.id").
 		Where("cart_items.id = ? AND cart.user_id = ?", itemID, userID).
 		Delete(&models.CartItem{}).Error
 }
 
-func (c *cartService) convertToCartResponse(cart *models.Cart) *dto.CartResponse {
+func (c *CartService) convertToCartResponse(cart *models.Cart) *dto.CartResponse {
 	cartItems := make([]dto.CartItemResponse, len(cart.CartItems))
 	var total float64
 	for i := range cart.CartItems {

@@ -18,6 +18,7 @@ type Server struct {
 	productService *services.ProductServices
 	userServices   *services.UserService
 	uploadService  *services.UploadService
+	cartService    *services.CartService
 }
 
 func New(cfg *config.Config,
@@ -26,7 +27,8 @@ func New(cfg *config.Config,
 	authServiceInp *services.AuthService,
 	productServiceInp *services.ProductServices,
 	userServiceInp *services.UserService,
-	uploadServiceInp *services.UploadService) *Server {
+	uploadServiceInp *services.UploadService,
+	cartServiceInp *services.CartService) *Server {
 	return &Server{
 		config:         cfg,
 		db:             db,
@@ -35,6 +37,7 @@ func New(cfg *config.Config,
 		productService: productServiceInp,
 		userServices:   userServiceInp,
 		uploadService:  uploadServiceInp,
+		cartService:    cartServiceInp,
 	}
 }
 
