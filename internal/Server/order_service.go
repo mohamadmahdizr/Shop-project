@@ -47,7 +47,7 @@ func (o *OrderService) CreateOrder(userID uint) (*dto.OrderResponse, error) {
 				Price:     cartItem.Product.Price,
 			})
 
-			cartItem.Product.Stock = cartItem.Product.Stock - int(cartItem.Quantity)
+			cartItem.Product.Stock -= int(cartItem.Quantity)
 			if err := tx.Save(&cartItem.Product).Error; err != nil {
 				return errors.New("failed to save product")
 			}
@@ -164,7 +164,7 @@ func (o *OrderService) GetOrders(userID uint, page, limit int) ([]dto.OrderRespo
 	return response, meta, nil
 }
 
-func (o *OrderService) GetOrder(userID uint, orderID uint) (*dto.OrderResponse, error) {
+func (o *OrderService) GetOrder(userID, orderID uint) (*dto.OrderResponse, error) {
 	var order models.Order
 	if err := o.db.Preload("OrderItems.Product.Category").
 		Where("user_id = ? AND id = ?", userID, orderID).First(&order).Error; err != nil {
