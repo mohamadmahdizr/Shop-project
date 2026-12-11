@@ -21,6 +21,7 @@ func NewCartService(db *gorm.DB) *CartService {
 func (c *CartService) GetCart(userID uint) (*dto.CartResponse, error) {
 	var cart models.Cart
 	if err := c.db.Preload("CartItems.Product.Category").
+		Preload("CartItems.Product.Images").
 		Where("user_id = ?", userID).First(&cart).Error; err != nil {
 		return nil, err
 	}
@@ -71,8 +72,8 @@ func (c *CartService) AddToCart(userID uint, req *dto.AddToCartRequest) (*dto.Ca
 
 func (c *CartService) UpdateCartItem(userID, itemID uint, req *dto.UpdateCartItemRequest) (*dto.CartResponse, error) {
 	var cartItems models.CartItem
-	if err := c.db.Joins("JION carts ON cart_items.cart_id = carts.id").
-		Where("cart_items.id = ? AND cart.user_id = ?", itemID, userID).
+	if err := c.db.Joins("JOIN carts ON cart_items.cart_id = carts.id").
+		Where("cart_items.id = ? AND carts.user_id = ?", itemID, userID).
 		First(&cartItems).Error; err != nil {
 		return nil, errors.New("could not find a cartItem")
 	}
@@ -92,8 +93,8 @@ func (c *CartService) UpdateCartItem(userID, itemID uint, req *dto.UpdateCartIte
 }
 
 func (c *CartService) DeleteCartItem(userID, itemID uint) error {
-	return c.db.Joins("JION cart_items.cart_id = carts.id").
-		Where("cart_items.id = ? AND cart.user_id = ?", itemID, userID).
+	return c.db.Joins("JOIN carts ON cart_items.cart_id = carts.id").
+		Where("cart_items.id = ? AND carts.user_id = ?", itemID, userID).
 		Delete(&models.CartItem{}).Error
 }
 

@@ -24,7 +24,7 @@ func (s *Server) addToCart(c *gin.Context) {
 }
 
 func (s *Server) deleteFromCart(c *gin.Context) {
-	itemID, err := strconv.ParseUint(c.Param("item_id"), 10, 32)
+	itemID, err := strconv.ParseUint(c.Param("id"), 10, 32)
 	if err != nil {
 		utils.BadRequestResponse(c, err, "Invalid Item ID")
 		return
@@ -38,7 +38,7 @@ func (s *Server) deleteFromCart(c *gin.Context) {
 }
 
 func (s *Server) updateCart(c *gin.Context) {
-	itemID, err := strconv.ParseUint(c.Param("item_id"), 10, 32)
+	itemID, err := strconv.ParseUint(c.Param("id"), 10, 32)
 	if err != nil {
 		utils.BadRequestResponse(c, err, "Invalid Item ID")
 		return
