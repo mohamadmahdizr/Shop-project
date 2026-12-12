@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop API - RapiDoc</title>
+    <script type="module" src="https://unpkg.com/rapidoc/dist/rapidoc-min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        rapi-doc {
+            display: block;
+            height: 100vh;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <rapi-doc
+        spec-url="/docs/doc.json"
+        render-style="read"
+        theme="light"
+        allow-try="true"
+        show-header="true"
+        allow-spec-file-download="true"
+        allow-spec-url-load="false"
+        nav-bg-color="#1a1a2e"
+        primary-color="#0d6efd"
+        bg-color="#ffffff"
+        text-color="#212529"
+        regular-font="system-ui, -apple-system, sans-serif"
+        mono-font="'Fira Code', 'Monaco', monospace"
+        font-size="14px"
+        line-height="1.6"
+        schema-style="tree"
+        default-schema-tab="example"
+        show-extensions="true"
+        show-components="true"
+        required-props-first="true"
+        sort-tags="true"
+        sort-endpoints-by="method"
+        heading-text="Shop API Documentation"
+        heading-link="/api-docs"
+        use-path-as-id="false"
+        show-info="true"
+        show-security="true"
+        oauth2-redirect-url=""
+        persist-auth="true"
+    ></rapi-doc>
+</body>
+</html>

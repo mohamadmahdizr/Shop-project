@@ -1,4 +1,4 @@
-.PHONY:help build run dev lint migrate-up migrate-down
+.PHONY:help build run dev lint migrate-up migrate-down format docs-generate
 
 help:
 	@echo "Available commands:"
@@ -37,3 +37,6 @@ docker-up:
 
 docker-down:
 	docker compose -f docker/docker-compose.yml down
+
+docs-generate:
+	swag init -g cmd/api/main.go -o docs --parseDependency --parseInternal --exclude .git,docs,docker,db

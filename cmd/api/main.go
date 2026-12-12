@@ -21,6 +21,27 @@ import (
 	"github.com/mohamadmahdizr/RestAPIProject/internal/services"
 )
 
+// @title Shop API
+// @version 1.0
+// @description Good deployable RESTAPI project
+// @termOfService  http://swagger.io/terms
+
+// @contact.name   Mohamad mahdi Zarei
+// @contact.url    https://t.me/Mohamad_Zarei
+// @contact.email  zarym0142@gmail.com
+
+// @license.name   Apache 2.0
+// @license.url    http://www.apache.org/license/LICENSE-2.0.html
+
+// @host  localhost:8080
+// @BasePath /api/v1
+// schemas  http https
+
+// @securityDefinitions.apikey  BearerAuth
+// @in header
+// @name Authorization
+// @description  Type  "Bearer" followed by a space and JWT Token.
+
 func main() {
 	log := logger.New()
 	cfg, err := config.Load()

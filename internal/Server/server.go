@@ -4,9 +4,12 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	_ "github.com/mohamadmahdizr/RestAPIProject/docs"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/config"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/services"
 	"github.com/rs/zerolog"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 	"gorm.io/gorm"
 )
 
@@ -52,6 +55,8 @@ func (s *Server) SetupRoutes() *gin.Engine {
 	router.Use(gin.Logger())
 	router.Use(s.corsMiddleware())
 	// Routes
+	router.GET("/docs/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	router.StaticFile("/api-docs", "./docs/rapidoc.html")
 	router.GET("/health", s.healthCheck)
 	router.Static("/uploads", "./uploads")
 	api := router.Group("/api/v1")
