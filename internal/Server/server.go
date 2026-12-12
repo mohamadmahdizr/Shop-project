@@ -95,9 +95,9 @@ func (s *Server) SetupRoutes() *gin.Engine {
 			}
 
 			order := protected.Group("/order")
-			{
+			{ //nolint:gocritic  //readibility
 				order.GET("/", s.GetOrders)
-				order.GET("/:id", s.GetOrders)
+				order.GET("/:id", s.GetOrder)
 				order.POST("/", s.CreateOrder)
 			}
 		}

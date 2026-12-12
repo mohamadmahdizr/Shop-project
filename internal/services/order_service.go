@@ -87,7 +87,7 @@ func (o *OrderService) convertToOrderResponse(order *models.Order) dto.OrderResp
 	orderItems := make([]dto.OrderItemResponse, len(order.OrderItems))
 	for i := range order.OrderItems {
 		item := order.OrderItems[i]
-		orderItems = append(orderItems, dto.OrderItemResponse{
+		orderItems[i] = dto.OrderItemResponse{
 			ID: item.ID,
 			Product: dto.ProductResponse{
 				ID:          item.ProductID,
@@ -107,7 +107,7 @@ func (o *OrderService) convertToOrderResponse(order *models.Order) dto.OrderResp
 			},
 			Quantity: int(item.Quantity),
 			Price:    item.Price,
-		})
+		}
 	}
 	return dto.OrderResponse{
 		ID:          order.ID,
@@ -121,7 +121,7 @@ func (o *OrderService) convertToOrderResponse(order *models.Order) dto.OrderResp
 
 func (o *OrderService) getOrderResponse(orderID uint, tx *gorm.DB) (*dto.OrderResponse, error) {
 	var order models.Order
-	if err := tx.First(&order, "id = ?", orderID).Error; err != nil {
+	if err := tx.Preload("OrderItems.Product.Category").First(&order, "id = ?", orderID).Error; err != nil {
 		return nil, errors.New("order not found")
 	}
 	response := o.convertToOrderResponse(&order)
