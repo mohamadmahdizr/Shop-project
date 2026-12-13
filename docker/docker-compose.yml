@@ -81,7 +81,7 @@ services:
       - SMTP_PORT=1025
       - SMTP_FROM=noreply@shop.com
     command: ["./api"]
-      
+
 
 volumes:
   postgres_data:

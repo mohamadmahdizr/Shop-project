@@ -25,7 +25,7 @@ RUN apk --no-cach add ca-certificates
 
 WORKDIR /root/
 
-COPY --form=builder /app/bin/* ./
+COPY --from=builder /app/bin/* ./
 
 
 CMD["./api"]
