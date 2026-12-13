@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net"
 	"net/smtp"
+	"strconv"
 )
 
 type SMTPConfig struct {
@@ -29,7 +30,7 @@ func NewEmailNotifier(config *SMTPConfig) *EmailNotifier {
 }
 
 func (en *EmailNotifier) SendSimpleEmail(email *SimpleEmail) error {
-	addr := fmt.Sprintf("%s:%d", en.config.Host, en.config.Port)
+	addr := net.JoinHostPort(en.config.Host, strconv.Itoa(en.config.Port))
 
 	conn, err := net.Dial("tcp", addr)
 	if err != nil {

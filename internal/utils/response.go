@@ -73,9 +73,11 @@ func InternalServerErrorResponse(c *gin.Context, err error, message string) {
 
 func PeginatedSuccessResponse(c *gin.Context, data interface{}, message string, meta PeginationMeta) {
 	c.JSON(http.StatusOK, PeginatedResponse{
-		Success: true,
-		Data:    data,
-		Message: message,
-		Meta:    meta,
+		Response: Response{
+			Success: true,
+			Data:    data,
+			Message: message,
+		},
+		Meta: meta,
 	})
 }

@@ -17,11 +17,13 @@ type Claims struct {
 
 func GenerateTokenPair(cfg *config.JWTConfig, userID uint, email, role string) (accessToken, refreshToken string, err error) {
 	accessClaims := Claims{
-		UserID:    userID,
-		Email:     email,
-		Role:      role,
-		ExpiresAt: jwt.NewNumericDate(time.Now().Add(cfg.ExpireIn)),
-		IssuedAt:  jwt.NewNumericDate(time.Now()),
+		UserID: userID,
+		Email:  email,
+		Role:   role,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(cfg.ExpireIn)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+		},
 	}
 
 	at := jwt.NewWithClaims(jwt.SigningMethodHS256, accessClaims)
@@ -30,11 +32,13 @@ func GenerateTokenPair(cfg *config.JWTConfig, userID uint, email, role string) (
 		return "", "", err
 	}
 	refreshClaims := Claims{
-		UserID:    userID,
-		Email:     email,
-		Role:      role,
-		ExpiresAt: jwt.NewNumericDate(time.Now().Add(cfg.ExpireIn)),
-		IssuedAt:  jwt.NewNumericDate(time.Now()),
+		UserID: userID,
+		Email:  email,
+		Role:   role,
+		RegisteredClaims: jwt.RegisteredClaims{
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(cfg.ExpireIn)),
+			IssuedAt:  jwt.NewNumericDate(time.Now()),
+		},
 	}
 
 	refresh := jwt.NewWithClaims(jwt.SigningMethodHS256, refreshClaims)

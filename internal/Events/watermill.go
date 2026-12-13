@@ -23,7 +23,7 @@ func NewEventPublisher(ctx context.Context, cfg *appConfig.AWSConfig) (*EventPub
 
 	awsConfig, err := providers.CreateAWSConfig(ctx, cfg.S3Endpoint, cfg.Region)
 	if err != nil {
-		return nil, fmt.Errorf("Error creating AWS Config: %w", err)
+		return nil, fmt.Errorf("error creating AWS Config: %w", err)
 	}
 	publisherConfig := sqs.PublisherConfig{
 		AWSConfig: awsConfig,
@@ -31,7 +31,7 @@ func NewEventPublisher(ctx context.Context, cfg *appConfig.AWSConfig) (*EventPub
 	}
 	publisher, err := sqs.NewPublisher(publisherConfig, logger)
 	if err != nil {
-		return nil, fmt.Errorf("Error creating SQS Publisher: %w", err)
+		return nil, fmt.Errorf("error creating SQS Publisher: %w", err)
 	}
 	return &EventPublisher{
 		publisher: publisher,
@@ -51,7 +51,7 @@ func (ep *EventPublisher) Publish(eventType string, payload any, metadata map[st
 	for k, v := range metadata {
 		msg.Metadata.Set(k, v)
 	}
-	return ep.publisher.Publish(ep.queueNAme, msg)
+	return ep.publisher.Publish(ep.queueName, msg)
 }
 
 func (ep *EventPublisher) Close() error {

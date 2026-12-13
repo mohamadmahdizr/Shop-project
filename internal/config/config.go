@@ -72,7 +72,7 @@ func Load() (*Config, error) {
 	jwtExpiresIn, _ := time.ParseDuration(getEnv("JWT_EXPIRE_IN", "24h"))
 	refreshTokenExpiresIn, _ := time.ParseDuration(getEnv("JWT_REFRESH_IN", "72h"))
 	maxUploadSize, _ := strconv.ParseInt(getEnv("MAX_UPLOAD_SIZE", "10485760"), 10, 64)
-	smtpPort,_ := strconv.Atoi(getEnv("SMTP_PORT", "25"))
+	smtpPort, _ := strconv.Atoi(getEnv("SMTP_PORT", "25"))
 	return &Config{
 		Server: ServerConfig{
 			Port:    getEnv("PORT", "8080"),
@@ -110,6 +110,6 @@ func Load() (*Config, error) {
 			Username: getEnv("SMTP_USER", ""),
 			Password: getEnv("SMTP_PASSWORD", ""),
 			From:     getEnv("SMTP_FROM", ""),
-		}
+		},
 	}, nil
 }

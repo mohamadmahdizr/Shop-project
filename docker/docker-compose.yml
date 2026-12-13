@@ -4,14 +4,19 @@ services:
     container_name: localstack-container
     environment:
       - SERVICES=s3,sqs
-      - DEFAULT_REGION:us-east-1
+      - DEFAULT_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
       - AWS_SECRET_ACCESS_KEY=test
-      - DATA_DIR=/tmp/localstack/data
     ports:
       - "4566:4566"
     volumes:
       - localstack_data:/var/lib/localstack
       - ./init/aws/init-localstack.sh:/etc/localstack/init/ready.d/init.sh
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
     networks:
       - app-network
 
@@ -35,13 +40,18 @@ services:
     image: postgres:17
     container_name: shop-postgres
     environment:
-      POSTGRES_DB: postgres
-      POSTGRES_USER: password
-      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: shop
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
       - app-network
 
@@ -59,28 +69,62 @@ services:
       MP_DATABASE: /data/mailpit.db
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
+    networks:
+      - app-network
 
   app:
     build:
       context: ..
       dockerfile: docker/Dockerfile
+      target: api
+    container_name: shop-api
     ports:
-      - 8080:8080
+      - "8080:8080"
     depends_on:
-      - postgres
-      - localstack
+      postgres:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
     environment:
       - DB_HOST=postgres
       - DB_PORT=5432
       - DB_USER=postgres
       - DB_PASSWORD=password
       - DB_NAME=shop
-      - AWS_S3_ENDPOINT=http://localstack:4556
+      - AWS_S3_ENDPOINT=http://localstack:4566
       - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_EVENT_QUEUE_NAME=events
       - SMTP_HOST=mailpit
       - SMTP_PORT=1025
       - SMTP_FROM=noreply@shop.com
-    command: ["./api"]
+    networks:
+      - app-network
+
+  notifier:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: notifier
+    container_name: shop-notifier
+    restart: unless-stopped
+    depends_on:
+      localstack:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      - AWS_S3_ENDPOINT=http://localstack:4566
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_EVENT_QUEUE_NAME=events
+      - SMTP_HOST=mailpit
+      - SMTP_PORT=1025
+      - SMTP_FROM=noreply@shop.com
+    networks:
+      - app-network
 
 
 volumes:
