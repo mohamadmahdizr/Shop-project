@@ -1,4 +1,4 @@
-FROM golang:latest AS BUILDER
+FROM golang:1.25-alpine AS builder
 
 WORKDIR /app
 
@@ -7,25 +7,17 @@ RUN go mod download
 
 COPY . .
 
-RUN mkdir -p /app/bin && \
-    for cmd in cmd/*/; do \
-        if [-d "$cmd"]; then \
-            binary=$(basename $cmd); \
-            echo "Building $binary..."; \
-            CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o bin/$binary ./$cmd; \
-        fi \
-    done
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o bin/api ./cmd/api
 
 
+FROM scratch
 
 
-FROM  apline:latest
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
 
-RUN apk --no-cach add ca-certificates
-
-WORKDIR /root/
-
-COPY --from=builder /app/bin/* ./
+COPY --from=builder /app/bin/api /api
 
 
-CMD["./api"]
+USER 65534:65534
+
+ENTRYPOINT ["/api"]

@@ -54,7 +54,6 @@ func (as *AuthService) Register(req *dto.RegisterRequest) (*dto.AuthResponse, er
 	if err := as.db.Create(&cart).Error; err != nil {
 		fmt.Printf("Error creating cart: %v\n", err)
 	}
-	_ = as.eventPublisher.Publish("Register", user, make(map[string]string))
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +68,7 @@ func (as *AuthService) Login(request *dto.LoginRequest) (*dto.AuthResponse, erro
 	if !utils.VerifyPassword(request.Password, user.Password) {
 		return nil, errors.New("invalid password")
 	}
-
+	_ = as.eventPublisher.Publish("user_logged_in", user, make(map[string]string))
 	return as.generateAuthResponse(&user)
 }
 
