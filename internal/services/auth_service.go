@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/mohamadmahdizr/RestAPIProject/internal/Events"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/config"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/models"
@@ -13,14 +14,16 @@ import (
 )
 
 type AuthService struct {
-	db     *gorm.DB
-	config *config.Config
+	db             *gorm.DB
+	config         *config.Config
+	eventPublisher Events.EventPublisher
 }
 
-func NewAuthService(db *gorm.DB, cfg *config.Config) *AuthService {
+func NewAuthService(db *gorm.DB, cfg *config.Config, event Events.EventPublisher) *AuthService {
 	return &AuthService{
-		db:     db,
-		config: cfg,
+		db:             db,
+		config:         cfg,
+		eventPublisher: event,
 	}
 }
 
@@ -50,6 +53,10 @@ func (as *AuthService) Register(req *dto.RegisterRequest) (*dto.AuthResponse, er
 	cart := models.Cart{UserID: user.ID}
 	if err := as.db.Create(&cart).Error; err != nil {
 		fmt.Printf("Error creating cart: %v\n", err)
+	}
+	_ = as.eventPublisher.Publish("Register", user, make(map[string]string))
+	if err != nil {
+		return nil, err
 	}
 	return as.generateAuthResponse(&user)
 }

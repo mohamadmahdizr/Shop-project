@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/Events"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/Server"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/config"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/database"
@@ -62,7 +63,9 @@ func main() {
 		}
 	}()
 	gin.SetMode(cfg.Server.GinMode)
-	authService := services.NewAuthService(db, cfg)
+	ctx := context.Background()
+	eventPubliser, _ := Events.NewEventPublisher(ctx, &cfg.AWS)
+	authService := services.NewAuthService(db, cfg, *eventPubliser)
 	productService := services.NewProductServices(db, &log)
 	userServices := services.NewUserService(db)
 	cartService := services.NewCartService(db)
