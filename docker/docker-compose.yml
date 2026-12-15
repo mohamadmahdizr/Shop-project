@@ -91,6 +91,7 @@ services:
       - DB_USER=postgres
       - DB_PASSWORD=password
       - DB_NAME=shop
+      - DB_SSLMODE=disable
       - AWS_S3_ENDPOINT=http://localstack:4566
       - AWS_REGION=us-east-1
       - AWS_ACCESS_KEY_ID=test
@@ -125,6 +126,21 @@ services:
       - SMTP_FROM=noreply@shop.com
     networks:
       - app-network
+
+  migrate:
+    image: migrate/migrate
+    container_name: shop-migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ../db/migrations:/migrations
+    entrypoint: ["migrate"]
+    command: ["-path=/migrations", "-database=postgres://postgres:password@postgres:5432/shop?sslmode=disable", "up"]
+    networks:
+      - app-network
+    profiles:
+      - tools
 
 
 volumes:

@@ -1,0 +1,65 @@
+schema:
+  - graph/schema/*.graphqls
+
+exec:
+  filename: graph/generated.go
+  package: graph
+
+model:
+  filename: graph/models_gen.go
+  package: graph
+
+resolver:
+  layout: follow-schema
+  dir: graph/resolver
+  package: resolver
+  filename_template: "{name}.resolvers.go"
+
+autobind:
+  - "github.com/mohamadmahdizr/RestAPIProject/internal/dto"
+
+models:
+  User:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.UserResponse
+  AuthPayload:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.AuthResponse
+  Product:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.ProductResponse
+  Category:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.CategoryResponse
+  Cart:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.CartResponse
+  CartItem:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.CartItemResponse
+  Order:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.OrderResponse
+  OrderItem:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.OrderItemResponse
+  ProductImage:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.ProductImageResponse
+
+
+  RegisterInput:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.RegisterRequest
+  LoginInput:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.LoginRequest
+  RefreshTokenInput:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.RefreshTokenRequest
+  UpdateProfileInput:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.UpdateProfileRequest
+  AddToCartInput:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.AddToCartRequest
+  UpdateCartItemInput:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.UpdateCartItemRequest
+  CreateCategoryInput:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.CreateCategoryRequest
+  UpdateCategoryInput:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.UpdateCategoryRequest
+  CategoryProductInput:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.CategoryProductRequest
+  UpdateProductInput:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.UpdateProductRequest
+  ID:
+    model: github.com/99designs/gqlgen/graphql.String
+  uint:
+    model: github.com/99designs/gqlgen/graphql.Uint

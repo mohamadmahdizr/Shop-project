@@ -40,3 +40,7 @@ docker-down:
 
 docs-generate:
 	swag init -g cmd/api/main.go -o docs --parseDependency --parseInternal --exclude .git,docs,docker,db
+graph-generate:
+	@go get github.com/99designs/gqlgen@latest
+	@go run github.com/99designs/gqlgen generate
+
