@@ -1,0 +1,49 @@
+scalar Time
+
+
+type User{
+    id:ID!
+    email:String!
+    first_name:String!
+    last_name:String!
+    is_active_:Boolean!
+    phone:String!
+    role:String!
+}
+
+type AuthPayload{
+    refresh_token:String!
+    access_token:String!
+    user:User!
+}
+
+type Category{
+    id:ID!
+    name:String!
+    description:String!
+    is_active:Boolean!
+}
+type Product{
+    id:ID!
+    price:Float!
+    category_id:ID!
+    stock:UInt!
+    description:String!
+    sku:String!
+    category:Category!
+    images:[ProductImage!]!
+}
+
+type ProductImage{
+    is_primary:Boolean!
+    url:String!
+    id:ID!
+    alt_text:String!
+}
+
+type CartItem{
+    id:ID!
+    product:Product!
+    quantity:Int!
+    subtotal:Float!
+}
