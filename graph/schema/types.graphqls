@@ -47,3 +47,50 @@ type CartItem{
     quantity:Int!
     subtotal:Float!
 }
+type Cart{
+    id:ID!
+    user_id:ID!
+    cart_items:[CartItem!]!
+    total:Float!
+}
+
+type OrderItem{
+    id:ID!
+    product:Product!
+    quantity:Int!
+    price :Float!
+}
+
+type Order{
+    id:ID!
+    user_id:ID!
+    order_items:[OrderItem!]!
+    total_amount:Float!
+    status:String!
+    created_at:String!
+}
+
+type ProductConnection{
+    edges: [ProductEdge!]!
+    pageInfo: PageInfo!
+}
+
+type ProductEdge{
+    node: Product!
+}
+
+type OrderConnection{
+    edges: [OrderEdge!]!
+    pageInfo: PageInfo!
+}
+
+type OrderEdge{
+    node: Order!
+}
+
+type PageInfo{
+    page: Int!
+    limit: Int!
+    total: Int!
+    total_pages: Int!
+}
