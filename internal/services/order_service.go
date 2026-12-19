@@ -115,7 +115,7 @@ func (o *OrderService) convertToOrderResponse(order *models.Order) dto.OrderResp
 		UserID:      order.UserID,
 		Status:      string(order.Status),
 		TotalAmount: order.TotalAmount,
-		CreatedAt:   order.CreatedAt.Format("2006-01-02 15:04:05"),
+		CreatedAt:   order.CreatedAt,
 	}
 }
 
