@@ -7,7 +7,7 @@ import (
 )
 
 type CreateProductInput struct {
-	CategoryID  string  `json:"category_id"`
+	CategoryID  uint    `json:"category_id"`
 	Name        string  `json:"name"`
 	Description string  `json:"description"`
 	Price       float64 `json:"price"`
@@ -15,22 +15,7 @@ type CreateProductInput struct {
 	Sku         string  `json:"sku"`
 }
 
-type Mutations struct {
-	Register       *dto.AuthResponse     `json:"register"`
-	Login          *dto.AuthResponse     `json:"login"`
-	RefreshToken   *dto.AuthResponse     `json:"refreshToken"`
-	Logout         bool                  `json:"logout"`
-	UpdateProfile  *dto.UserResponse     `json:"updateProfile"`
-	CreateCategory *dto.CategoryResponse `json:"createCategory"`
-	UpdateCategory *dto.CategoryResponse `json:"updateCategory"`
-	DeleteCategory bool                  `json:"deleteCategory"`
-	CreateProduct  *dto.ProductResponse  `json:"createProduct"`
-	UpdateProduct  *dto.ProductResponse  `json:"updateProduct"`
-	DeleteProduct  bool                  `json:"deleteProduct"`
-	AddToCart      *dto.CartResponse     `json:"addToCart"`
-	UpdateCartItem *dto.CartResponse     `json:"updateCartItem"`
-	RemoveFromCart bool                  `json:"removeFromCart"`
-	CreateOrder    *dto.OrderResponse    `json:"createOrder"`
+type Mutation struct {
 }
 
 type OrderConnection struct {

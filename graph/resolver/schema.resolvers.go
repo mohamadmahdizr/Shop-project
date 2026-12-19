@@ -9,10 +9,85 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/mohamadmahdizr/RestAPIProject/graph"
-	graph1 "github.com/mohamadmahdizr/RestAPIProject/graph/model"
+	graph1 "github.com/mohamadmahdizr/RestAPIProject/graph"
+	graph "github.com/mohamadmahdizr/RestAPIProject/graph/model"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
 )
+
+// Register is the resolver for the register field.
+func (r *mutationResolver) Register(ctx context.Context, input dto.RegisterRequest) (*dto.AuthResponse, error) {
+	panic(fmt.Errorf("not implemented: Register - register"))
+}
+
+// Login is the resolver for the login field.
+func (r *mutationResolver) Login(ctx context.Context, input dto.LoginRequest) (*dto.AuthResponse, error) {
+	panic(fmt.Errorf("not implemented: Login - login"))
+}
+
+// RefreshToken is the resolver for the refreshToken field.
+func (r *mutationResolver) RefreshToken(ctx context.Context, input dto.RefreshTokenRequest) (*dto.AuthResponse, error) {
+	panic(fmt.Errorf("not implemented: RefreshToken - refreshToken"))
+}
+
+// Logout is the resolver for the logout field.
+func (r *mutationResolver) Logout(ctx context.Context, input dto.RefreshTokenRequest) (bool, error) {
+	panic(fmt.Errorf("not implemented: Logout - logout"))
+}
+
+// UpdateProfile is the resolver for the updateProfile field.
+func (r *mutationResolver) UpdateProfile(ctx context.Context, input dto.UpdateProfileRequest) (*dto.UserResponse, error) {
+	panic(fmt.Errorf("not implemented: UpdateProfile - updateProfile"))
+}
+
+// CreateCategory is the resolver for the createCategory field.
+func (r *mutationResolver) CreateCategory(ctx context.Context, input dto.CreateCategoryRequest) (*dto.CategoryResponse, error) {
+	panic(fmt.Errorf("not implemented: CreateCategory - createCategory"))
+}
+
+// UpdateCategory is the resolver for the updateCategory field.
+func (r *mutationResolver) UpdateCategory(ctx context.Context, input dto.UpdateCategoryRequest) (*dto.CategoryResponse, error) {
+	panic(fmt.Errorf("not implemented: UpdateCategory - updateCategory"))
+}
+
+// DeleteCategory is the resolver for the deleteCategory field.
+func (r *mutationResolver) DeleteCategory(ctx context.Context, id string) (bool, error) {
+	panic(fmt.Errorf("not implemented: DeleteCategory - deleteCategory"))
+}
+
+// CreateProduct is the resolver for the createProduct field.
+func (r *mutationResolver) CreateProduct(ctx context.Context, input graph.CreateProductInput) (*dto.ProductResponse, error) {
+	panic(fmt.Errorf("not implemented: CreateProduct - createProduct"))
+}
+
+// UpdateProduct is the resolver for the updateProduct field.
+func (r *mutationResolver) UpdateProduct(ctx context.Context, input dto.UpdateProductRequest) (*dto.ProductResponse, error) {
+	panic(fmt.Errorf("not implemented: UpdateProduct - updateProduct"))
+}
+
+// DeleteProduct is the resolver for the deleteProduct field.
+func (r *mutationResolver) DeleteProduct(ctx context.Context, id string) (bool, error) {
+	panic(fmt.Errorf("not implemented: DeleteProduct - deleteProduct"))
+}
+
+// AddToCart is the resolver for the addToCart field.
+func (r *mutationResolver) AddToCart(ctx context.Context, input dto.AddToCartRequest) (*dto.CartResponse, error) {
+	panic(fmt.Errorf("not implemented: AddToCart - addToCart"))
+}
+
+// UpdateCartItem is the resolver for the updateCartItem field.
+func (r *mutationResolver) UpdateCartItem(ctx context.Context, input dto.UpdateCartItemRequest) (*dto.CartResponse, error) {
+	panic(fmt.Errorf("not implemented: UpdateCartItem - updateCartItem"))
+}
+
+// RemoveFromCart is the resolver for the removeFromCart field.
+func (r *mutationResolver) RemoveFromCart(ctx context.Context, id string) (bool, error) {
+	panic(fmt.Errorf("not implemented: RemoveFromCart - removeFromCart"))
+}
+
+// CreateOrder is the resolver for the createOrder field.
+func (r *mutationResolver) CreateOrder(ctx context.Context) (*dto.OrderResponse, error) {
+	panic(fmt.Errorf("not implemented: CreateOrder - createOrder"))
+}
 
 // Me is the resolver for the me field.
 func (r *queryResolver) Me(ctx context.Context) (*dto.UserResponse, error) {
@@ -20,7 +95,7 @@ func (r *queryResolver) Me(ctx context.Context) (*dto.UserResponse, error) {
 }
 
 // Products is the resolver for the products field.
-func (r *queryResolver) Products(ctx context.Context, page *int, limit *int) (*graph1.ProductConnection, error) {
+func (r *queryResolver) Products(ctx context.Context, page *int, limit *int) (*graph.ProductConnection, error) {
 	panic(fmt.Errorf("not implemented: Products - products"))
 }
 
@@ -40,7 +115,7 @@ func (r *queryResolver) Cart(ctx context.Context) (*dto.CartResponse, error) {
 }
 
 // Orders is the resolver for the orders field.
-func (r *queryResolver) Orders(ctx context.Context, page *int, limit *int) (*graph1.OrderConnection, error) {
+func (r *queryResolver) Orders(ctx context.Context, page *int, limit *int) (*graph.OrderConnection, error) {
 	panic(fmt.Errorf("not implemented: Orders - orders"))
 }
 
@@ -49,7 +124,13 @@ func (r *queryResolver) Order(ctx context.Context, id string) (*dto.OrderRespons
 	panic(fmt.Errorf("not implemented: Order - order"))
 }
 
-// Query returns graph.QueryResolver implementation.
-func (r *Resolver) Query() graph.QueryResolver { return &queryResolver{r} }
+// Mutation returns graph1.MutationResolver implementation.
+func (r *Resolver) Mutation() graph1.MutationResolver { return &mutationResolver{r} }
 
-type queryResolver struct{ *Resolver }
+// Query returns graph1.QueryResolver implementation.
+func (r *Resolver) Query() graph1.QueryResolver { return &queryResolver{r} }
+
+type (
+	mutationResolver struct{ *Resolver }
+	queryResolver    struct{ *Resolver }
+)

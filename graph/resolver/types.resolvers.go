@@ -15,67 +15,57 @@ import (
 
 // ID is the resolver for the id field.
 func (r *cartResolver) ID(ctx context.Context, obj *dto.CartResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.ID), nil
+	panic(fmt.Errorf("not implemented: ID - id"))
 }
 
 // UserID is the resolver for the user_id field.
 func (r *cartResolver) UserID(ctx context.Context, obj *dto.CartResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.UserID), nil
+	panic(fmt.Errorf("not implemented: UserID - user_id"))
 }
 
 // ID is the resolver for the id field.
 func (r *cartItemResolver) ID(ctx context.Context, obj *dto.CartItemResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.ID), nil
-}
-
-// Quantity is the resolver for the quantity field.
-func (r *cartItemResolver) Quantity(ctx context.Context, obj *dto.CartItemResponse) (int, error) {
-	return int(obj.ID), nil
+	panic(fmt.Errorf("not implemented: ID - id"))
 }
 
 // ID is the resolver for the id field.
 func (r *categoryResolver) ID(ctx context.Context, obj *dto.CategoryResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.ID), nil
+	panic(fmt.Errorf("not implemented: ID - id"))
 }
 
 // ID is the resolver for the id field.
 func (r *orderResolver) ID(ctx context.Context, obj *dto.OrderResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.ID), nil
+	panic(fmt.Errorf("not implemented: ID - id"))
 }
 
 // UserID is the resolver for the user_id field.
 func (r *orderResolver) UserID(ctx context.Context, obj *dto.OrderResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.UserID), nil
+	panic(fmt.Errorf("not implemented: UserID - user_id"))
 }
 
 // ID is the resolver for the id field.
 func (r *orderItemResolver) ID(ctx context.Context, obj *dto.OrderItemResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.ID), nil
+	panic(fmt.Errorf("not implemented: ID - id"))
 }
 
 // ID is the resolver for the id field.
 func (r *productResolver) ID(ctx context.Context, obj *dto.ProductResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.ID), nil
+	panic(fmt.Errorf("not implemented: ID - id"))
 }
 
 // CategoryID is the resolver for the category_id field.
 func (r *productResolver) CategoryID(ctx context.Context, obj *dto.ProductResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.CategoryID), nil
-}
-
-// Stock is the resolver for the stock field.
-func (r *productResolver) Stock(ctx context.Context, obj *dto.ProductResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.Stock), nil
+	panic(fmt.Errorf("not implemented: CategoryID - category_id"))
 }
 
 // ID is the resolver for the id field.
 func (r *productImageResolver) ID(ctx context.Context, obj *dto.ProductImageResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.ID), nil
+	panic(fmt.Errorf("not implemented: ID - id"))
 }
 
 // ID is the resolver for the id field.
 func (r *userResolver) ID(ctx context.Context, obj *dto.UserResponse) (string, error) {
-	return fmt.Sprintf("%d", obj.ID), nil
+	panic(fmt.Errorf("not implemented: ID - id"))
 }
 
 // Cart returns graph.CartResolver implementation.

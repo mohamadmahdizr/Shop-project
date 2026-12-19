@@ -61,5 +61,5 @@ models:
     model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.UpdateProductRequest
   ID:
     model: github.com/99designs/gqlgen/graphql.String
-  uint:
+  UInt:
     model: github.com/99designs/gqlgen/graphql.Uint

@@ -12,7 +12,7 @@ type Query{
 
 }
 
-type Mutations{
+type Mutation{
 
     register(input:RegisterInput!):AuthPayload!
     login(input:LoginInput!):AuthPayload!

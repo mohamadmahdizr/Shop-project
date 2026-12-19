@@ -52,7 +52,7 @@ input UpdateProductInput {
 
 input AddToCartInput{
     product_id: UInt!
-    quantity: Int!
+    quantity: UInt!
 
 }
 

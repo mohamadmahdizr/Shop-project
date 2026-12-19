@@ -7,7 +7,7 @@ type User{
     first_name:String!
     last_name:String!
     is_active_:Boolean!
-    phone:String!
+    phone:String
     role:String!
 }
 
@@ -27,7 +27,7 @@ type Product{
     id:ID!
     price:Float!
     category_id:ID!
-    stock:UInt!
+    stock:Int!
     description:String!
     sku:String!
     category:Category!
@@ -44,7 +44,7 @@ type ProductImage{
 type CartItem{
     id:ID!
     product:Product!
-    quantity:Int!
+    quantity:UInt!
     subtotal:Float!
 }
 type Cart{

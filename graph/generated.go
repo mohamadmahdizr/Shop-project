@@ -33,14 +33,13 @@ type ResolverRoot interface {
 	Cart() CartResolver
 	CartItem() CartItemResolver
 	Category() CategoryResolver
+	Mutation() MutationResolver
 	Order() OrderResolver
 	OrderItem() OrderItemResolver
 	Product() ProductResolver
 	ProductImage() ProductImageResolver
 	Query() QueryResolver
 	User() UserResolver
-	AddToCartInput() AddToCartInputResolver
-	UpdateProductInput() UpdateProductInputResolver
 }
 
 type DirectiveRoot struct {
@@ -74,7 +73,7 @@ type ComplexityRoot struct {
 		Name        func(childComplexity int) int
 	}
 
-	Mutations struct {
+	Mutation struct {
 		AddToCart      func(childComplexity int, input dto.AddToCartRequest) int
 		CreateCategory func(childComplexity int, input dto.CreateCategoryRequest) int
 		CreateOrder    func(childComplexity int) int
@@ -182,11 +181,26 @@ type CartResolver interface {
 }
 type CartItemResolver interface {
 	ID(ctx context.Context, obj *dto.CartItemResponse) (string, error)
-
-	Quantity(ctx context.Context, obj *dto.CartItemResponse) (int, error)
 }
 type CategoryResolver interface {
 	ID(ctx context.Context, obj *dto.CategoryResponse) (string, error)
+}
+type MutationResolver interface {
+	Register(ctx context.Context, input dto.RegisterRequest) (*dto.AuthResponse, error)
+	Login(ctx context.Context, input dto.LoginRequest) (*dto.AuthResponse, error)
+	RefreshToken(ctx context.Context, input dto.RefreshTokenRequest) (*dto.AuthResponse, error)
+	Logout(ctx context.Context, input dto.RefreshTokenRequest) (bool, error)
+	UpdateProfile(ctx context.Context, input dto.UpdateProfileRequest) (*dto.UserResponse, error)
+	CreateCategory(ctx context.Context, input dto.CreateCategoryRequest) (*dto.CategoryResponse, error)
+	UpdateCategory(ctx context.Context, input dto.UpdateCategoryRequest) (*dto.CategoryResponse, error)
+	DeleteCategory(ctx context.Context, id string) (bool, error)
+	CreateProduct(ctx context.Context, input graph.CreateProductInput) (*dto.ProductResponse, error)
+	UpdateProduct(ctx context.Context, input dto.UpdateProductRequest) (*dto.ProductResponse, error)
+	DeleteProduct(ctx context.Context, id string) (bool, error)
+	AddToCart(ctx context.Context, input dto.AddToCartRequest) (*dto.CartResponse, error)
+	UpdateCartItem(ctx context.Context, input dto.UpdateCartItemRequest) (*dto.CartResponse, error)
+	RemoveFromCart(ctx context.Context, id string) (bool, error)
+	CreateOrder(ctx context.Context) (*dto.OrderResponse, error)
 }
 type OrderResolver interface {
 	ID(ctx context.Context, obj *dto.OrderResponse) (string, error)
@@ -199,7 +213,6 @@ type ProductResolver interface {
 	ID(ctx context.Context, obj *dto.ProductResponse) (string, error)
 
 	CategoryID(ctx context.Context, obj *dto.ProductResponse) (string, error)
-	Stock(ctx context.Context, obj *dto.ProductResponse) (string, error)
 }
 type ProductImageResolver interface {
 	ID(ctx context.Context, obj *dto.ProductImageResponse) (string, error)
@@ -215,14 +228,6 @@ type QueryResolver interface {
 }
 type UserResolver interface {
 	ID(ctx context.Context, obj *dto.UserResponse) (string, error)
-}
-
-type AddToCartInputResolver interface {
-	ProductID(ctx context.Context, obj *dto.AddToCartRequest, data string) error
-	Quantity(ctx context.Context, obj *dto.AddToCartRequest, data int) error
-}
-type UpdateProductInputResolver interface {
-	CategoryID(ctx context.Context, obj *dto.UpdateProductRequest, data string) error
 }
 
 // endregion ************************** generated!.gotpl **************************
@@ -337,166 +342,166 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Category.Name(childComplexity), true
 
-	case "Mutations.addToCart":
-		if e.ComplexityRoot.Mutations.AddToCart == nil {
+	case "Mutation.addToCart":
+		if e.ComplexityRoot.Mutation.AddToCart == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_addToCart_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_addToCart_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.AddToCart(childComplexity, args["input"].(dto.AddToCartRequest)), true
-	case "Mutations.createCategory":
-		if e.ComplexityRoot.Mutations.CreateCategory == nil {
+		return e.ComplexityRoot.Mutation.AddToCart(childComplexity, args["input"].(dto.AddToCartRequest)), true
+	case "Mutation.createCategory":
+		if e.ComplexityRoot.Mutation.CreateCategory == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_createCategory_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_createCategory_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.CreateCategory(childComplexity, args["input"].(dto.CreateCategoryRequest)), true
-	case "Mutations.createOrder":
-		if e.ComplexityRoot.Mutations.CreateOrder == nil {
+		return e.ComplexityRoot.Mutation.CreateCategory(childComplexity, args["input"].(dto.CreateCategoryRequest)), true
+	case "Mutation.createOrder":
+		if e.ComplexityRoot.Mutation.CreateOrder == nil {
 			break
 		}
 
-		return e.ComplexityRoot.Mutations.CreateOrder(childComplexity), true
-	case "Mutations.createProduct":
-		if e.ComplexityRoot.Mutations.CreateProduct == nil {
+		return e.ComplexityRoot.Mutation.CreateOrder(childComplexity), true
+	case "Mutation.createProduct":
+		if e.ComplexityRoot.Mutation.CreateProduct == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_createProduct_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_createProduct_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.CreateProduct(childComplexity, args["input"].(graph.CreateProductInput)), true
-	case "Mutations.deleteCategory":
-		if e.ComplexityRoot.Mutations.DeleteCategory == nil {
+		return e.ComplexityRoot.Mutation.CreateProduct(childComplexity, args["input"].(graph.CreateProductInput)), true
+	case "Mutation.deleteCategory":
+		if e.ComplexityRoot.Mutation.DeleteCategory == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_deleteCategory_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_deleteCategory_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.DeleteCategory(childComplexity, args["id"].(string)), true
-	case "Mutations.deleteProduct":
-		if e.ComplexityRoot.Mutations.DeleteProduct == nil {
+		return e.ComplexityRoot.Mutation.DeleteCategory(childComplexity, args["id"].(string)), true
+	case "Mutation.deleteProduct":
+		if e.ComplexityRoot.Mutation.DeleteProduct == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_deleteProduct_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_deleteProduct_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.DeleteProduct(childComplexity, args["id"].(string)), true
-	case "Mutations.login":
-		if e.ComplexityRoot.Mutations.Login == nil {
+		return e.ComplexityRoot.Mutation.DeleteProduct(childComplexity, args["id"].(string)), true
+	case "Mutation.login":
+		if e.ComplexityRoot.Mutation.Login == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_login_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_login_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.Login(childComplexity, args["input"].(dto.LoginRequest)), true
-	case "Mutations.logout":
-		if e.ComplexityRoot.Mutations.Logout == nil {
+		return e.ComplexityRoot.Mutation.Login(childComplexity, args["input"].(dto.LoginRequest)), true
+	case "Mutation.logout":
+		if e.ComplexityRoot.Mutation.Logout == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_logout_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_logout_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.Logout(childComplexity, args["input"].(dto.RefreshTokenRequest)), true
-	case "Mutations.refreshToken":
-		if e.ComplexityRoot.Mutations.RefreshToken == nil {
+		return e.ComplexityRoot.Mutation.Logout(childComplexity, args["input"].(dto.RefreshTokenRequest)), true
+	case "Mutation.refreshToken":
+		if e.ComplexityRoot.Mutation.RefreshToken == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_refreshToken_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_refreshToken_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.RefreshToken(childComplexity, args["input"].(dto.RefreshTokenRequest)), true
-	case "Mutations.register":
-		if e.ComplexityRoot.Mutations.Register == nil {
+		return e.ComplexityRoot.Mutation.RefreshToken(childComplexity, args["input"].(dto.RefreshTokenRequest)), true
+	case "Mutation.register":
+		if e.ComplexityRoot.Mutation.Register == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_register_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_register_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.Register(childComplexity, args["input"].(dto.RegisterRequest)), true
-	case "Mutations.removeFromCart":
-		if e.ComplexityRoot.Mutations.RemoveFromCart == nil {
+		return e.ComplexityRoot.Mutation.Register(childComplexity, args["input"].(dto.RegisterRequest)), true
+	case "Mutation.removeFromCart":
+		if e.ComplexityRoot.Mutation.RemoveFromCart == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_removeFromCart_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_removeFromCart_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.RemoveFromCart(childComplexity, args["id"].(string)), true
-	case "Mutations.updateCartItem":
-		if e.ComplexityRoot.Mutations.UpdateCartItem == nil {
+		return e.ComplexityRoot.Mutation.RemoveFromCart(childComplexity, args["id"].(string)), true
+	case "Mutation.updateCartItem":
+		if e.ComplexityRoot.Mutation.UpdateCartItem == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_updateCartItem_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_updateCartItem_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.UpdateCartItem(childComplexity, args["input"].(dto.UpdateCartItemRequest)), true
-	case "Mutations.updateCategory":
-		if e.ComplexityRoot.Mutations.UpdateCategory == nil {
+		return e.ComplexityRoot.Mutation.UpdateCartItem(childComplexity, args["input"].(dto.UpdateCartItemRequest)), true
+	case "Mutation.updateCategory":
+		if e.ComplexityRoot.Mutation.UpdateCategory == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_updateCategory_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_updateCategory_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.UpdateCategory(childComplexity, args["input"].(dto.UpdateCategoryRequest)), true
-	case "Mutations.updateProduct":
-		if e.ComplexityRoot.Mutations.UpdateProduct == nil {
+		return e.ComplexityRoot.Mutation.UpdateCategory(childComplexity, args["input"].(dto.UpdateCategoryRequest)), true
+	case "Mutation.updateProduct":
+		if e.ComplexityRoot.Mutation.UpdateProduct == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_updateProduct_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_updateProduct_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.UpdateProduct(childComplexity, args["input"].(dto.UpdateProductRequest)), true
-	case "Mutations.updateProfile":
-		if e.ComplexityRoot.Mutations.UpdateProfile == nil {
+		return e.ComplexityRoot.Mutation.UpdateProduct(childComplexity, args["input"].(dto.UpdateProductRequest)), true
+	case "Mutation.updateProfile":
+		if e.ComplexityRoot.Mutation.UpdateProfile == nil {
 			break
 		}
 
-		args, err := ec.field_Mutations_updateProfile_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_updateProfile_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutations.UpdateProfile(childComplexity, args["input"].(dto.UpdateProfileRequest)), true
+		return e.ComplexityRoot.Mutation.UpdateProfile(childComplexity, args["input"].(dto.UpdateProfileRequest)), true
 
 	case "Order.created_at":
 		if e.ComplexityRoot.Order.CreatedAt == nil {
@@ -860,6 +865,21 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 
 			return &response
 		}
+	case ast.Mutation:
+		return func(ctx context.Context) *graphql.Response {
+			if !first {
+				return nil
+			}
+			first = false
+			ctx = graphql.WithLazyInputUnmarshalerIndex(ctx, inputUnmarshalers)
+			data := ec._Mutation(ctx, opCtx.Operation.SelectionSet)
+			var buf bytes.Buffer
+			data.MarshalGQL(&buf)
+
+			return &graphql.Response{
+				Data: buf.Bytes(),
+			}
+		}
 
 	default:
 		return graphql.OneShot(graphql.ErrorResponse(ctx, "unsupported GraphQL operation"))
@@ -1216,7 +1236,7 @@ func (ec *executionContext) childFields___Type(ctx context.Context, field graphq
 
 // region    ***************************** args.gotpl *****************************
 
-func (ec *executionContext) field_Mutations_addToCart_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_addToCart_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
@@ -1230,7 +1250,7 @@ func (ec *executionContext) field_Mutations_addToCart_args(ctx context.Context, 
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_createCategory_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_createCategory_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
@@ -1244,7 +1264,7 @@ func (ec *executionContext) field_Mutations_createCategory_args(ctx context.Cont
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_createProduct_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_createProduct_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
@@ -1258,7 +1278,7 @@ func (ec *executionContext) field_Mutations_createProduct_args(ctx context.Conte
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_deleteCategory_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_deleteCategory_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
@@ -1272,7 +1292,7 @@ func (ec *executionContext) field_Mutations_deleteCategory_args(ctx context.Cont
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_deleteProduct_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_deleteProduct_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
@@ -1286,7 +1306,7 @@ func (ec *executionContext) field_Mutations_deleteProduct_args(ctx context.Conte
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_login_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_login_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
@@ -1300,7 +1320,7 @@ func (ec *executionContext) field_Mutations_login_args(ctx context.Context, rawA
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_logout_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_logout_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
@@ -1314,7 +1334,7 @@ func (ec *executionContext) field_Mutations_logout_args(ctx context.Context, raw
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_refreshToken_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_refreshToken_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
@@ -1328,7 +1348,7 @@ func (ec *executionContext) field_Mutations_refreshToken_args(ctx context.Contex
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_register_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_register_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
@@ -1342,7 +1362,7 @@ func (ec *executionContext) field_Mutations_register_args(ctx context.Context, r
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_removeFromCart_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_removeFromCart_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
@@ -1356,7 +1376,7 @@ func (ec *executionContext) field_Mutations_removeFromCart_args(ctx context.Cont
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_updateCartItem_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_updateCartItem_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
@@ -1370,7 +1390,7 @@ func (ec *executionContext) field_Mutations_updateCartItem_args(ctx context.Cont
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_updateCategory_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_updateCategory_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
@@ -1384,7 +1404,7 @@ func (ec *executionContext) field_Mutations_updateCategory_args(ctx context.Cont
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_updateProduct_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_updateProduct_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
@@ -1398,7 +1418,7 @@ func (ec *executionContext) field_Mutations_updateProduct_args(ctx context.Conte
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutations_updateProfile_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_updateProfile_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
@@ -1815,18 +1835,18 @@ func (ec *executionContext) _CartItem_quantity(ctx context.Context, field graphq
 			return ec.fieldContext_CartItem_quantity(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return ec.Resolvers.CartItem().Quantity(ctx, obj)
+			return obj.Quantity, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
-			return ec.marshalNInt2int(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v uint) graphql.Marshaler {
+			return ec.marshalNUInt2uint(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
 func (ec *executionContext) fieldContext_CartItem_quantity(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("CartItem", field, true, true, "Int")
+	return graphql.NewScalarFieldContext("CartItem", field, false, false, "UInt")
 }
 
 func (ec *executionContext) _CartItem_subtotal(ctx context.Context, field graphql.CollectedField, obj *dto.CartItemResponse) (ret graphql.Marshaler) {
@@ -1944,16 +1964,17 @@ func (ec *executionContext) fieldContext_Category_is_active(_ context.Context, f
 	return graphql.NewScalarFieldContext("Category", field, false, false, "Boolean")
 }
 
-func (ec *executionContext) _Mutations_register(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_register(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_register(ctx, field)
+			return ec.fieldContext_Mutation_register(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Register, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().Register(ctx, fc.Args["input"].(dto.RegisterRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.AuthResponse) graphql.Marshaler {
@@ -1963,12 +1984,12 @@ func (ec *executionContext) _Mutations_register(ctx context.Context, field graph
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_register(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_register(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_AuthPayload(ctx, field)
 		},
@@ -1980,23 +2001,24 @@ func (ec *executionContext) fieldContext_Mutations_register(ctx context.Context,
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_register_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_register_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_login(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_login(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_login(ctx, field)
+			return ec.fieldContext_Mutation_login(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Login, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().Login(ctx, fc.Args["input"].(dto.LoginRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.AuthResponse) graphql.Marshaler {
@@ -2006,12 +2028,12 @@ func (ec *executionContext) _Mutations_login(ctx context.Context, field graphql.
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_login(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_login(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_AuthPayload(ctx, field)
 		},
@@ -2023,23 +2045,24 @@ func (ec *executionContext) fieldContext_Mutations_login(ctx context.Context, fi
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_login_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_login_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_refreshToken(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_refreshToken(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_refreshToken(ctx, field)
+			return ec.fieldContext_Mutation_refreshToken(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.RefreshToken, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RefreshToken(ctx, fc.Args["input"].(dto.RefreshTokenRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.AuthResponse) graphql.Marshaler {
@@ -2049,12 +2072,12 @@ func (ec *executionContext) _Mutations_refreshToken(ctx context.Context, field g
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_refreshToken(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_refreshToken(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_AuthPayload(ctx, field)
 		},
@@ -2066,23 +2089,24 @@ func (ec *executionContext) fieldContext_Mutations_refreshToken(ctx context.Cont
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_refreshToken_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_refreshToken_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_logout(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_logout(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_logout(ctx, field)
+			return ec.fieldContext_Mutation_logout(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Logout, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().Logout(ctx, fc.Args["input"].(dto.RefreshTokenRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
@@ -2092,12 +2116,12 @@ func (ec *executionContext) _Mutations_logout(ctx context.Context, field graphql
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_logout(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_logout(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Boolean does not have child fields")
 		},
@@ -2109,23 +2133,24 @@ func (ec *executionContext) fieldContext_Mutations_logout(ctx context.Context, f
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_logout_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_logout_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_updateProfile(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_updateProfile(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_updateProfile(ctx, field)
+			return ec.fieldContext_Mutation_updateProfile(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.UpdateProfile, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateProfile(ctx, fc.Args["input"].(dto.UpdateProfileRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.UserResponse) graphql.Marshaler {
@@ -2135,12 +2160,12 @@ func (ec *executionContext) _Mutations_updateProfile(ctx context.Context, field 
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_updateProfile(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_updateProfile(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_User(ctx, field)
 		},
@@ -2152,23 +2177,24 @@ func (ec *executionContext) fieldContext_Mutations_updateProfile(ctx context.Con
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_updateProfile_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_updateProfile_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_createCategory(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_createCategory(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_createCategory(ctx, field)
+			return ec.fieldContext_Mutation_createCategory(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.CreateCategory, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().CreateCategory(ctx, fc.Args["input"].(dto.CreateCategoryRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.CategoryResponse) graphql.Marshaler {
@@ -2178,12 +2204,12 @@ func (ec *executionContext) _Mutations_createCategory(ctx context.Context, field
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_createCategory(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_createCategory(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Category(ctx, field)
 		},
@@ -2195,23 +2221,24 @@ func (ec *executionContext) fieldContext_Mutations_createCategory(ctx context.Co
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_createCategory_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_createCategory_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_updateCategory(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_updateCategory(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_updateCategory(ctx, field)
+			return ec.fieldContext_Mutation_updateCategory(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.UpdateCategory, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateCategory(ctx, fc.Args["input"].(dto.UpdateCategoryRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.CategoryResponse) graphql.Marshaler {
@@ -2221,12 +2248,12 @@ func (ec *executionContext) _Mutations_updateCategory(ctx context.Context, field
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_updateCategory(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_updateCategory(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Category(ctx, field)
 		},
@@ -2238,23 +2265,24 @@ func (ec *executionContext) fieldContext_Mutations_updateCategory(ctx context.Co
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_updateCategory_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_updateCategory_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_deleteCategory(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_deleteCategory(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_deleteCategory(ctx, field)
+			return ec.fieldContext_Mutation_deleteCategory(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.DeleteCategory, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteCategory(ctx, fc.Args["id"].(string))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
@@ -2264,12 +2292,12 @@ func (ec *executionContext) _Mutations_deleteCategory(ctx context.Context, field
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_deleteCategory(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_deleteCategory(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Boolean does not have child fields")
 		},
@@ -2281,23 +2309,24 @@ func (ec *executionContext) fieldContext_Mutations_deleteCategory(ctx context.Co
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_deleteCategory_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_deleteCategory_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_createProduct(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_createProduct(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_createProduct(ctx, field)
+			return ec.fieldContext_Mutation_createProduct(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.CreateProduct, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().CreateProduct(ctx, fc.Args["input"].(graph.CreateProductInput))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.ProductResponse) graphql.Marshaler {
@@ -2307,12 +2336,12 @@ func (ec *executionContext) _Mutations_createProduct(ctx context.Context, field 
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_createProduct(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_createProduct(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Product(ctx, field)
 		},
@@ -2324,23 +2353,24 @@ func (ec *executionContext) fieldContext_Mutations_createProduct(ctx context.Con
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_createProduct_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_createProduct_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_updateProduct(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_updateProduct(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_updateProduct(ctx, field)
+			return ec.fieldContext_Mutation_updateProduct(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.UpdateProduct, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateProduct(ctx, fc.Args["input"].(dto.UpdateProductRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.ProductResponse) graphql.Marshaler {
@@ -2350,12 +2380,12 @@ func (ec *executionContext) _Mutations_updateProduct(ctx context.Context, field 
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_updateProduct(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_updateProduct(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Product(ctx, field)
 		},
@@ -2367,23 +2397,24 @@ func (ec *executionContext) fieldContext_Mutations_updateProduct(ctx context.Con
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_updateProduct_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_updateProduct_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_deleteProduct(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_deleteProduct(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_deleteProduct(ctx, field)
+			return ec.fieldContext_Mutation_deleteProduct(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.DeleteProduct, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteProduct(ctx, fc.Args["id"].(string))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
@@ -2393,12 +2424,12 @@ func (ec *executionContext) _Mutations_deleteProduct(ctx context.Context, field 
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_deleteProduct(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_deleteProduct(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Boolean does not have child fields")
 		},
@@ -2410,23 +2441,24 @@ func (ec *executionContext) fieldContext_Mutations_deleteProduct(ctx context.Con
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_deleteProduct_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_deleteProduct_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_addToCart(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_addToCart(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_addToCart(ctx, field)
+			return ec.fieldContext_Mutation_addToCart(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.AddToCart, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().AddToCart(ctx, fc.Args["input"].(dto.AddToCartRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.CartResponse) graphql.Marshaler {
@@ -2436,12 +2468,12 @@ func (ec *executionContext) _Mutations_addToCart(ctx context.Context, field grap
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_addToCart(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_addToCart(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Cart(ctx, field)
 		},
@@ -2453,23 +2485,24 @@ func (ec *executionContext) fieldContext_Mutations_addToCart(ctx context.Context
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_addToCart_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_addToCart_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_updateCartItem(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_updateCartItem(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_updateCartItem(ctx, field)
+			return ec.fieldContext_Mutation_updateCartItem(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.UpdateCartItem, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateCartItem(ctx, fc.Args["input"].(dto.UpdateCartItemRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.CartResponse) graphql.Marshaler {
@@ -2479,12 +2512,12 @@ func (ec *executionContext) _Mutations_updateCartItem(ctx context.Context, field
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_updateCartItem(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_updateCartItem(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Cart(ctx, field)
 		},
@@ -2496,23 +2529,24 @@ func (ec *executionContext) fieldContext_Mutations_updateCartItem(ctx context.Co
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_updateCartItem_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_updateCartItem_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_removeFromCart(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_removeFromCart(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_removeFromCart(ctx, field)
+			return ec.fieldContext_Mutation_removeFromCart(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.RemoveFromCart, nil
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RemoveFromCart(ctx, fc.Args["id"].(string))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
@@ -2522,12 +2556,12 @@ func (ec *executionContext) _Mutations_removeFromCart(ctx context.Context, field
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_removeFromCart(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_removeFromCart(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return nil, errors.New("field of type Boolean does not have child fields")
 		},
@@ -2539,23 +2573,23 @@ func (ec *executionContext) fieldContext_Mutations_removeFromCart(ctx context.Co
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutations_removeFromCart_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_removeFromCart_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutations_createOrder(ctx context.Context, field graphql.CollectedField, obj *graph.Mutations) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_createOrder(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutations_createOrder(ctx, field)
+			return ec.fieldContext_Mutation_createOrder(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.CreateOrder, nil
+			return ec.Resolvers.Mutation().CreateOrder(ctx)
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.OrderResponse) graphql.Marshaler {
@@ -2565,12 +2599,12 @@ func (ec *executionContext) _Mutations_createOrder(ctx context.Context, field gr
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutations_createOrder(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_createOrder(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "Mutations",
+		Object:     "Mutation",
 		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
+		IsMethod:   true,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_Order(ctx, field)
 		},
@@ -3092,18 +3126,18 @@ func (ec *executionContext) _Product_stock(ctx context.Context, field graphql.Co
 			return ec.fieldContext_Product_stock(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return ec.Resolvers.Product().Stock(ctx, obj)
+			return obj.Stock, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalNUInt2string(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
 		},
 		true,
 		true,
 	)
 }
 func (ec *executionContext) fieldContext_Product_stock(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Product", field, true, true, "UInt")
+	return graphql.NewScalarFieldContext("Product", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Product_description(ctx context.Context, field graphql.CollectedField, obj *dto.ProductResponse) (ret graphql.Marshaler) {
@@ -3880,10 +3914,10 @@ func (ec *executionContext) _User_phone(ctx context.Context, field graphql.Colle
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalNString2string(ctx, selections, v)
+			return ec.marshalOString2string(ctx, selections, v)
 		},
 		true,
-		true,
+		false,
 	)
 }
 func (ec *executionContext) fieldContext_User_phone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -5006,22 +5040,18 @@ func (ec *executionContext) unmarshalInputAddToCartInput(ctx context.Context, ob
 		switch k {
 		case "product_id":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("product_id"))
-			data, err := ec.unmarshalNUInt2string(ctx, v)
+			data, err := ec.unmarshalNUInt2uint(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			if err = ec.Resolvers.AddToCartInput().ProductID(ctx, &it, data); err != nil {
-				return it, err
-			}
+			it.ProductID = data
 		case "quantity":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("quantity"))
-			data, err := ec.unmarshalNInt2int(ctx, v)
+			data, err := ec.unmarshalNUInt2uint(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			if err = ec.Resolvers.AddToCartInput().Quantity(ctx, &it, data); err != nil {
-				return it, err
-			}
+			it.Quantity = data
 		}
 	}
 	return it, nil
@@ -5108,7 +5138,7 @@ func (ec *executionContext) unmarshalInputCreateProductInput(ctx context.Context
 		switch k {
 		case "category_id":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("category_id"))
-			data, err := ec.unmarshalNUInt2string(ctx, v)
+			data, err := ec.unmarshalNUInt2uint(ctx, v)
 			if err != nil {
 				return it, err
 			}
@@ -5444,13 +5474,11 @@ func (ec *executionContext) unmarshalInputUpdateProductInput(ctx context.Context
 		switch k {
 		case "category_id":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("category_id"))
-			data, err := ec.unmarshalNUInt2string(ctx, v)
+			data, err := ec.unmarshalNUInt2uint(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			if err = ec.Resolvers.UpdateProductInput().CategoryID(ctx, &it, data); err != nil {
-				return it, err
-			}
+			it.CategoryID = data
 		case "name":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -5683,11 +5711,10 @@ func (ec *executionContext) _CartItem(ctx context.Context, sel ast.SelectionSet,
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "quantity":
-			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
-				true, true,
-				func(ctx context.Context) graphql.Marshaler {
-					return ec._CartItem_quantity(ctx, field, obj)
-				})
+			out.Values[i] = ec._CartItem_quantity(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
 		case "subtotal":
 			out.Values[i] = ec._CartItem_subtotal(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -5759,89 +5786,127 @@ func (ec *executionContext) _Category(ctx context.Context, sel ast.SelectionSet,
 	return out
 }
 
-var mutationsImplementors = []string{"Mutations"}
+var mutationImplementors = []string{"Mutation"}
 
-func (ec *executionContext) _Mutations(ctx context.Context, sel ast.SelectionSet, obj *graph.Mutations) graphql.Marshaler {
-	fields := graphql.CollectFields(ec.OperationContext, sel, mutationsImplementors)
+func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, mutationImplementors)
+	ctx = graphql.WithFieldContext(ctx, &graphql.FieldContext{
+		Object: "Mutation",
+	})
 
 	out := graphql.NewFieldSet(fields)
 	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
+		innerCtx := graphql.WithRootFieldContext(ctx, &graphql.RootFieldContext{
+			Object: field.Name,
+			Field:  field,
+		})
+
 		switch field.Name {
 		case "__typename":
-			out.Values[i] = graphql.MarshalString("Mutations")
+			out.Values[i] = graphql.MarshalString("Mutation")
 		case "register":
-			out.Values[i] = ec._Mutations_register(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_register(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "login":
-			out.Values[i] = ec._Mutations_login(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_login(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "refreshToken":
-			out.Values[i] = ec._Mutations_refreshToken(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_refreshToken(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "logout":
-			out.Values[i] = ec._Mutations_logout(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_logout(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "updateProfile":
-			out.Values[i] = ec._Mutations_updateProfile(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateProfile(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "createCategory":
-			out.Values[i] = ec._Mutations_createCategory(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_createCategory(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "updateCategory":
-			out.Values[i] = ec._Mutations_updateCategory(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateCategory(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "deleteCategory":
-			out.Values[i] = ec._Mutations_deleteCategory(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteCategory(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "createProduct":
-			out.Values[i] = ec._Mutations_createProduct(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_createProduct(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "updateProduct":
-			out.Values[i] = ec._Mutations_updateProduct(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateProduct(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "deleteProduct":
-			out.Values[i] = ec._Mutations_deleteProduct(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteProduct(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "addToCart":
-			out.Values[i] = ec._Mutations_addToCart(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_addToCart(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "updateCartItem":
-			out.Values[i] = ec._Mutations_updateCartItem(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateCartItem(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "removeFromCart":
-			out.Values[i] = ec._Mutations_removeFromCart(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_removeFromCart(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "createOrder":
-			out.Values[i] = ec._Mutations_createOrder(ctx, field, obj)
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_createOrder(ctx, field)
+			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -6119,11 +6184,10 @@ func (ec *executionContext) _Product(ctx context.Context, sel ast.SelectionSet, 
 					return ec._Product_category_id(ctx, field, obj)
 				})
 		case "stock":
-			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
-				true, true,
-				func(ctx context.Context) graphql.Marshaler {
-					return ec._Product_stock(ctx, field, obj)
-				})
+			out.Values[i] = ec._Product_stock(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
 		case "description":
 			out.Values[i] = ec._Product_description(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -6412,7 +6476,7 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 			}
 		case "phone":
 			out.Values[i] = ec._User_phone(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
+			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "role":
@@ -7113,14 +7177,14 @@ func (ec *executionContext) marshalNString2string(ctx context.Context, sel ast.S
 	return res
 }
 
-func (ec *executionContext) unmarshalNUInt2string(ctx context.Context, v any) (string, error) {
-	res, err := graphql.UnmarshalString(v)
+func (ec *executionContext) unmarshalNUInt2uint(ctx context.Context, v any) (uint, error) {
+	res, err := graphql.UnmarshalUint(v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) marshalNUInt2string(ctx context.Context, sel ast.SelectionSet, v string) graphql.Marshaler {
+func (ec *executionContext) marshalNUInt2uint(ctx context.Context, sel ast.SelectionSet, v uint) graphql.Marshaler {
 	_ = sel
-	res := graphql.MarshalString(v)
+	res := graphql.MarshalUint(v)
 	if res == graphql.Null {
 		graphql.AddInvalidNullFromMarshaler(ctx, "UInt!")
 	}
