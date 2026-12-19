@@ -9,6 +9,9 @@ type User{
     is_active_:Boolean!
     phone:String
     role:String!
+
+    created_at: Time!
+    updated_at: Time!
 }
 
 type AuthPayload{
@@ -22,6 +25,9 @@ type Category{
     name:String!
     description:String!
     is_active:Boolean!
+
+    created_at: Time!
+    updated_at: Time!
 }
 type Product{
     id:ID!
@@ -32,6 +38,9 @@ type Product{
     sku:String!
     category:Category!
     images:[ProductImage!]!
+
+    created_at: Time!
+    updated_at: Time!
 }
 
 type ProductImage{
@@ -39,6 +48,8 @@ type ProductImage{
     url:String!
     id:ID!
     alt_text:String!
+
+    updated_at: Time!
 }
 
 type CartItem{
@@ -46,12 +57,17 @@ type CartItem{
     product:Product!
     quantity:UInt!
     subtotal:Float!
+
+    created_at: Time!
 }
 type Cart{
     id:ID!
     user_id:ID!
     cart_items:[CartItem!]!
     total:Float!
+
+    created_at: Time!
+    updated_at: Time!
 }
 
 type OrderItem{
@@ -59,6 +75,8 @@ type OrderItem{
     product:Product!
     quantity:Int!
     price :Float!
+
+    created_at: Time!
 }
 
 type Order{
@@ -67,7 +85,10 @@ type Order{
     order_items:[OrderItem!]!
     total_amount:Float!
     status:String!
-    created_at:String!
+
+
+    created_at: Time!
+    updated_at: Time!
 }
 
 type ProductConnection{

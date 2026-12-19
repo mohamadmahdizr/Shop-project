@@ -46,7 +46,21 @@ func (s *Server) GraphQLHandler() gin.HandlerFunc {
 }
 
 func (s *Server) GraphQLPlaygroundHandler() gin.HandlerFunc {
-	h := playground.Handler("GraphQL Playground", "/playground/")
+	h := playground.Handler("GraphQL Playground", "/graphql/")
+	return func(c *gin.Context) {
+		h.ServeHTTP(c.Writer, c.Request)
+	}
+}
+
+func (s *Server) GraphQLPublicPlaygroundHandler() gin.HandlerFunc {
+	h := playground.Handler("GraphQL Playground(public)", "/graphql/public")
+	return func(c *gin.Context) {
+		h.ServeHTTP(c.Writer, c.Request)
+	}
+}
+
+func (s *Server) GraphQLProtectedPlaygroundHandler() gin.HandlerFunc {
+	h := playground.Handler("GraphQL Playground(protected)", "/graphql/")
 	return func(c *gin.Context) {
 		h.ServeHTTP(c.Writer, c.Request)
 	}

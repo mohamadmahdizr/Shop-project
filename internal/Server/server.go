@@ -60,14 +60,16 @@ func (s *Server) SetupRoutes() *gin.Engine {
 	router.StaticFile("/api-docs", "./docs/rapidoc.html")
 
 	router.GET("/playground/", s.GraphQLPlaygroundHandler())
-
-	graphQlProtected := router.Group("/graphql")
-
+	router.GET("/playground/public", s.GraphQLPublicPlaygroundHandler())
+	router.GET("/playground/protected", s.GraphQLProtectedPlaygroundHandler())
+	graphQlProtected := router.Group("/graphql/protected")
 	graphQlProtected.Use(s.authMiddleware())
-
 	graphQlProtected.Use(s.GraphqlMiddleware())
-
 	graphQlProtected.POST("/", s.GraphQLHandler())
+
+	graphQlPublic := router.Group("/graphql/public")
+	graphQlPublic.Use(s.GraphqlMiddleware())
+	graphQlPublic.POST("/", s.GraphQLHandler())
 
 	router.GET("/health", s.healthCheck)
 
