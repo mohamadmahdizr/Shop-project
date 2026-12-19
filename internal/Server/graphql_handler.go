@@ -1,6 +1,8 @@
 package Server
 
 import (
+	"context"
+
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/extension"
 	"github.com/99designs/gqlgen/graphql/handler/lru"
@@ -47,5 +49,21 @@ func (s *Server) GraphQLPlaygroundHandler() gin.HandlerFunc {
 	h := playground.Handler("GraphQL Playground", "/graphql/")
 	return func(c *gin.Context) {
 		h.ServeHTTP(c.Writer, c.Request)
+	}
+}
+
+func (s *Server) graphqlMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		userID, _ := c.Get("user_id")
+		userRole, _ := c.Get("user_role")
+		userEmail, _ := c.Get("user_email")
+
+		ctx := context.WithValue(c.Request.Context(), "user_id", userID)
+		ctx = context.WithValue(ctx, "user_role", userRole)
+		ctx = context.WithValue(ctx, "user_email", userEmail)
+
+		c.Request = c.Request.WithContext(ctx)
+
+		c.Next()
 	}
 }
