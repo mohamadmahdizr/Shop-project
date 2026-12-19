@@ -56,9 +56,23 @@ func (s *Server) SetupRoutes() *gin.Engine {
 	router.Use(s.corsMiddleware())
 	// Routes
 	router.GET("/docs/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+
 	router.StaticFile("/api-docs", "./docs/rapidoc.html")
+
+	router.GET("/playground/", s.GraphQLPlaygroundHandler())
+
+	graphQlProtected := router.Group("/graphql")
+
+	graphQlProtected.Use(s.authMiddleware())
+
+	graphQlProtected.Use(s.GraphqlMiddleware())
+
+	graphQlProtected.POST("/", s.GraphQLHandler())
+
 	router.GET("/health", s.healthCheck)
+
 	router.Static("/uploads", "./uploads")
+
 	api := router.Group("/api/v1")
 	{
 		auth := api.Group("/auth")

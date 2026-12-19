@@ -46,13 +46,13 @@ func (s *Server) GraphQLHandler() gin.HandlerFunc {
 }
 
 func (s *Server) GraphQLPlaygroundHandler() gin.HandlerFunc {
-	h := playground.Handler("GraphQL Playground", "/graphql/")
+	h := playground.Handler("GraphQL Playground", "/playground/")
 	return func(c *gin.Context) {
 		h.ServeHTTP(c.Writer, c.Request)
 	}
 }
 
-func (s *Server) graphqlMiddleware() gin.HandlerFunc {
+func (s *Server) GraphqlMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		userID, _ := c.Get("user_id")
 		userRole, _ := c.Get("user_role")
