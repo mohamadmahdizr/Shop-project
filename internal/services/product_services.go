@@ -36,6 +36,8 @@ func (p *ProductServices) CreateCategory(req *dto.CreateCategoryRequest) (*dto.C
 		Name:        category.Name,
 		Description: category.Description,
 		IsActive:    category.IsActive,
+		CreatedAt:   category.CreatedAt,
+		UpdatedAt:   category.UpdatedAt,
 	}, nil
 }
 
@@ -52,6 +54,8 @@ func (p *ProductServices) GetCategory() ([]dto.CategoryResponse, error) {
 			Name:        category[i].Name,
 			Description: category[i].Description,
 			IsActive:    category[i].IsActive,
+			CreatedAt:   category[i].CreatedAt,
+			UpdatedAt:   category[i].UpdatedAt,
 		}
 	}
 	return response, nil
@@ -72,6 +76,8 @@ func (p *ProductServices) UpdateCategory(id uint, req *dto.UpdateCategoryRequest
 		Name:        category.Name,
 		Description: category.Description,
 		IsActive:    category.IsActive,
+		CreatedAt:   category.CreatedAt,
+		UpdatedAt:   category.UpdatedAt,
 	}, nil
 }
 
@@ -87,6 +93,7 @@ func (p *ProductServices) ConvertToProductResponse(product *models.Product) dto.
 			URL:       product.Images[i].URL,
 			AltText:   product.Images[i].AltText,
 			IsPrimary: product.Images[i].IsPrimary,
+			CreatedAt: product.Images[i].CreatedAt,
 		}
 	}
 	return dto.ProductResponse{
@@ -103,7 +110,11 @@ func (p *ProductServices) ConvertToProductResponse(product *models.Product) dto.
 			Name:        product.Category.Name,
 			Description: product.Category.Description,
 			IsActive:    product.Category.IsActive,
+			CreatedAt:   product.Category.CreatedAt,
+			UpdatedAt:   product.Category.UpdatedAt,
 		},
+		CreatedAt: product.CreatedAt,
+		UpdatedAt: product.UpdatedAt,
 	}
 }
 

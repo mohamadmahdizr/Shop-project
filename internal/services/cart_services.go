@@ -116,6 +116,7 @@ func (c *CartService) convertToCartResponse(cart *models.Cart) *dto.CartResponse
 				SKU:         cart.CartItems[i].Product.SKU,
 				IsActive:    cart.CartItems[i].Product.IsActive,
 				CategoryID:  cart.CartItems[i].Product.CategoryID,
+
 				Category: dto.CategoryResponse{
 					ID:          cart.CartItems[i].Product.Category.ID,
 					Name:        cart.CartItems[i].Product.Category.Name,
@@ -123,8 +124,10 @@ func (c *CartService) convertToCartResponse(cart *models.Cart) *dto.CartResponse
 					IsActive:    cart.CartItems[i].Product.Category.IsActive,
 				},
 			},
-			Quantity: cart.CartItems[i].Quantity,
-			Subtotal: subtotal,
+			Quantity:  cart.CartItems[i].Quantity,
+			Subtotal:  subtotal,
+			CreatedAt: cart.CartItems[i].CreatedAt,
+			UpdatedAt: cart.CartItems[i].UpdatedAt,
 		}
 
 	}
@@ -134,5 +137,6 @@ func (c *CartService) convertToCartResponse(cart *models.Cart) *dto.CartResponse
 		CartItems: cartItems,
 		ID:        cart.ID,
 		UserID:    cart.UserID,
+		CreatedAt: cart.CreatedAt,
 	}
 }

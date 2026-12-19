@@ -105,8 +105,9 @@ func (o *OrderService) convertToOrderResponse(order *models.Order) dto.OrderResp
 					IsActive:    item.Product.Category.IsActive,
 				},
 			},
-			Quantity: int(item.Quantity),
-			Price:    item.Price,
+			Quantity:  int(item.Quantity),
+			Price:     item.Price,
+			CreatedAt: item.CreatedAt,
 		}
 	}
 	return dto.OrderResponse{
@@ -116,6 +117,7 @@ func (o *OrderService) convertToOrderResponse(order *models.Order) dto.OrderResp
 		Status:      string(order.Status),
 		TotalAmount: order.TotalAmount,
 		CreatedAt:   order.CreatedAt,
+		UpdatedAt:   order.UpdatedAt,
 	}
 }
 
