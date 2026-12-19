@@ -19,7 +19,7 @@ type Resolver struct {
 	cartService    *services.CartService
 }
 
-func newResolver(authService *services.AuthService, productService *services.ProductServices,
+func NewResolver(authService *services.AuthService, productService *services.ProductServices,
 	orderService *services.OrderService, userService *services.UserService,
 	cartService *services.CartService) *Resolver {
 	return &Resolver{
