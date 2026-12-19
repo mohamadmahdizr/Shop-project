@@ -7,7 +7,7 @@ package resolver
 
 import (
 	"context"
-	"fmt"
+	"errors"
 
 	graph1 "github.com/mohamadmahdizr/RestAPIProject/graph"
 	graph "github.com/mohamadmahdizr/RestAPIProject/graph/model"
@@ -16,112 +16,341 @@ import (
 
 // Register is the resolver for the register field.
 func (r *mutationResolver) Register(ctx context.Context, input dto.RegisterRequest) (*dto.AuthResponse, error) {
-	panic(fmt.Errorf("not implemented: Register - register"))
+	response, err := r.authService.Register(&input)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // Login is the resolver for the login field.
 func (r *mutationResolver) Login(ctx context.Context, input dto.LoginRequest) (*dto.AuthResponse, error) {
-	panic(fmt.Errorf("not implemented: Login - login"))
+	response, err := r.authService.Login(&input)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // RefreshToken is the resolver for the refreshToken field.
 func (r *mutationResolver) RefreshToken(ctx context.Context, input dto.RefreshTokenRequest) (*dto.AuthResponse, error) {
-	panic(fmt.Errorf("not implemented: RefreshToken - refreshToken"))
+	response, err := r.authService.RefreshToken(&input)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // Logout is the resolver for the logout field.
 func (r *mutationResolver) Logout(ctx context.Context, input dto.RefreshTokenRequest) (bool, error) {
-	panic(fmt.Errorf("not implemented: Logout - logout"))
+	err := r.authService.Logout(input.RefreshToken)
+	if err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // UpdateProfile is the resolver for the updateProfile field.
 func (r *mutationResolver) UpdateProfile(ctx context.Context, input dto.UpdateProfileRequest) (*dto.UserResponse, error) {
-	panic(fmt.Errorf("not implemented: UpdateProfile - updateProfile"))
+	userID, err := GetUserIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	response, err := r.userService.UpdateProfile(userID, &input)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // CreateCategory is the resolver for the createCategory field.
 func (r *mutationResolver) CreateCategory(ctx context.Context, input dto.CreateCategoryRequest) (*dto.CategoryResponse, error) {
-	panic(fmt.Errorf("not implemented: CreateCategory - createCategory"))
+	if !IsAdminFromContext(ctx) {
+		return nil, errors.New("not admin")
+	}
+
+	response, err := r.productService.CreateCategory(&input)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // UpdateCategory is the resolver for the updateCategory field.
-func (r *mutationResolver) UpdateCategory(ctx context.Context, input dto.UpdateCategoryRequest) (*dto.CategoryResponse, error) {
-	panic(fmt.Errorf("not implemented: UpdateCategory - updateCategory"))
+func (r *mutationResolver) UpdateCategory(ctx context.Context, id string, input dto.UpdateCategoryRequest) (*dto.CategoryResponse, error) {
+	if !IsAdminFromContext(ctx) {
+		return nil, errors.New("not admin")
+	}
+	UID, err := r.ParseID(id)
+	if err != nil {
+		return nil, err
+	}
+	response, err := r.productService.UpdateCategory(UID, &input)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // DeleteCategory is the resolver for the deleteCategory field.
 func (r *mutationResolver) DeleteCategory(ctx context.Context, id string) (bool, error) {
-	panic(fmt.Errorf("not implemented: DeleteCategory - deleteCategory"))
+	if !IsAdminFromContext(ctx) {
+		return false, errors.New("not admin")
+	}
+	UID, err := r.ParseID(id)
+	if err != nil {
+		return false, err
+	}
+	err = r.productService.DeleteCategory(UID)
+	if err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // CreateProduct is the resolver for the createProduct field.
-func (r *mutationResolver) CreateProduct(ctx context.Context, input graph.CreateProductInput) (*dto.ProductResponse, error) {
-	panic(fmt.Errorf("not implemented: CreateProduct - createProduct"))
+func (r *mutationResolver) CreateProduct(ctx context.Context, input dto.CreateProductRequest) (*dto.ProductResponse, error) {
+	if !IsAdminFromContext(ctx) {
+		return nil, errors.New("not admin")
+	}
+	response, err := r.productService.CreateProduct(&input)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // UpdateProduct is the resolver for the updateProduct field.
-func (r *mutationResolver) UpdateProduct(ctx context.Context, input dto.UpdateProductRequest) (*dto.ProductResponse, error) {
-	panic(fmt.Errorf("not implemented: UpdateProduct - updateProduct"))
+func (r *mutationResolver) UpdateProduct(ctx context.Context, id string, input dto.UpdateProductRequest) (*dto.ProductResponse, error) {
+	if !IsAdminFromContext(ctx) {
+		return nil, errors.New("not admin")
+	}
+	UID, err := r.ParseID(id)
+	if err != nil {
+		return nil, err
+	}
+	response, err := r.productService.UpdateProduct(UID, &input)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // DeleteProduct is the resolver for the deleteProduct field.
 func (r *mutationResolver) DeleteProduct(ctx context.Context, id string) (bool, error) {
-	panic(fmt.Errorf("not implemented: DeleteProduct - deleteProduct"))
+	if !IsAdminFromContext(ctx) {
+		return false, errors.New("not admin")
+	}
+	UID, err := r.ParseID(id)
+	if err != nil {
+		return false, err
+	}
+	err = r.productService.DeleteProduct(UID)
+	if err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // AddToCart is the resolver for the addToCart field.
 func (r *mutationResolver) AddToCart(ctx context.Context, input dto.AddToCartRequest) (*dto.CartResponse, error) {
-	panic(fmt.Errorf("not implemented: AddToCart - addToCart"))
+	UID, err := GetUserIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	response, err := r.cartService.AddToCart(UID, &input)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // UpdateCartItem is the resolver for the updateCartItem field.
-func (r *mutationResolver) UpdateCartItem(ctx context.Context, input dto.UpdateCartItemRequest) (*dto.CartResponse, error) {
-	panic(fmt.Errorf("not implemented: UpdateCartItem - updateCartItem"))
+func (r *mutationResolver) UpdateCartItem(ctx context.Context, id string, input dto.UpdateCartItemRequest) (*dto.CartResponse, error) {
+	UID, err := GetUserIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	ItemID, err := r.ParseID(id)
+	if err != nil {
+		return nil, err
+	}
+	response, err := r.cartService.UpdateCartItem(UID, ItemID, &input)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // RemoveFromCart is the resolver for the removeFromCart field.
 func (r *mutationResolver) RemoveFromCart(ctx context.Context, id string) (bool, error) {
-	panic(fmt.Errorf("not implemented: RemoveFromCart - removeFromCart"))
+	UID, err := GetUserIDFromContext(ctx)
+	if err != nil {
+		return false, err
+	}
+	ItemID, err := r.ParseID(id)
+	if err != nil {
+		return false, err
+	}
+	err = r.cartService.DeleteCartItem(UID, ItemID)
+	if err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // CreateOrder is the resolver for the createOrder field.
 func (r *mutationResolver) CreateOrder(ctx context.Context) (*dto.OrderResponse, error) {
-	panic(fmt.Errorf("not implemented: CreateOrder - createOrder"))
+	UID, err := GetUserIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	response, err := r.orderService.CreateOrder(UID)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // Me is the resolver for the me field.
 func (r *queryResolver) Me(ctx context.Context) (*dto.UserResponse, error) {
-	panic(fmt.Errorf("not implemented: Me - me"))
+	userID, err := GetUserIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	response, err := r.userService.GetProfile(userID)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // Products is the resolver for the products field.
 func (r *queryResolver) Products(ctx context.Context, page *int, limit *int) (*graph.ProductConnection, error) {
-	panic(fmt.Errorf("not implemented: Products - products"))
+	p := 1
+	l := 1
+	if page != nil {
+		p = *page
+	}
+	if limit != nil {
+		l = *limit
+	}
+	products, meta, err := r.productService.GetProducts(p, l)
+	if err != nil {
+		return nil, err
+	}
+	Edges := make([]*graph.ProductEdge, 0, len(products))
+	for i := range products {
+		Edges[i] = &graph.ProductEdge{
+			Node: &products[i],
+		}
+	}
+	pageInfo := graph.PageInfo{
+		Page:       meta.Page,
+		Limit:      meta.Limit,
+		Total:      int(meta.Total),
+		TotalPages: meta.TotalPages,
+	}
+	response := &graph.ProductConnection{
+		Edges:    Edges,
+		PageInfo: &pageInfo,
+	}
+	return response, nil
 }
 
 // Product is the resolver for the product field.
 func (r *queryResolver) Product(ctx context.Context, id string) (*dto.ProductResponse, error) {
-	panic(fmt.Errorf("not implemented: Product - product"))
+	PID, err := r.ParseID(id)
+	if err != nil {
+		return nil, err
+	}
+	response, err := r.productService.GetProduct(PID)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // Categories is the resolver for the categories field.
 func (r *queryResolver) Categories(ctx context.Context) ([]*dto.CategoryResponse, error) {
-	panic(fmt.Errorf("not implemented: Categories - categories"))
+	response, err := r.productService.GetCategory()
+	if err != nil {
+		return nil, err
+	}
+	pointerResponse := make([]*dto.CategoryResponse, 0, len(response))
+	for i := range response {
+		pointerResponse[i] = &response[i]
+	}
+	return pointerResponse, err
 }
 
 // Cart is the resolver for the cart field.
 func (r *queryResolver) Cart(ctx context.Context) (*dto.CartResponse, error) {
-	panic(fmt.Errorf("not implemented: Cart - cart"))
+	UID, err := GetUserIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	response, err := r.cartService.GetCart(UID)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // Orders is the resolver for the orders field.
 func (r *queryResolver) Orders(ctx context.Context, page *int, limit *int) (*graph.OrderConnection, error) {
-	panic(fmt.Errorf("not implemented: Orders - orders"))
+	UID, err := GetUserIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	p := 1
+	l := 1
+	if page != nil {
+		p = *page
+	}
+	if limit != nil {
+		l = *limit
+	}
+
+	orders, meta, err := r.orderService.GetOrders(UID, p, l)
+	if err != nil {
+		return nil, err
+	}
+	edges := make([]*graph.OrderEdge, 0, len(orders))
+	for i := range orders {
+		edges[i] = &graph.OrderEdge{
+			Node: &orders[i],
+		}
+	}
+
+	pageInfo := graph.PageInfo{
+		Page:       meta.Page,
+		Limit:      meta.Limit,
+		Total:      int(meta.Total),
+		TotalPages: meta.TotalPages,
+	}
+	response := &graph.OrderConnection{
+		Edges:    edges,
+		PageInfo: &pageInfo,
+	}
+	return response, nil
 }
 
 // Order is the resolver for the order field.
 func (r *queryResolver) Order(ctx context.Context, id string) (*dto.OrderResponse, error) {
-	panic(fmt.Errorf("not implemented: Order - order"))
+	UID, err := GetUserIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	OID, err := r.ParseID(id)
+	if err != nil {
+		return nil, err
+	}
+	response, err := r.orderService.GetOrder(UID, OID)
+	if err != nil {
+		return nil, err
+	}
+	return response, nil
 }
 
 // Mutation returns graph1.MutationResolver implementation.

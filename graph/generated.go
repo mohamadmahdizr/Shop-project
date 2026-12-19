@@ -77,7 +77,7 @@ type ComplexityRoot struct {
 		AddToCart      func(childComplexity int, input dto.AddToCartRequest) int
 		CreateCategory func(childComplexity int, input dto.CreateCategoryRequest) int
 		CreateOrder    func(childComplexity int) int
-		CreateProduct  func(childComplexity int, input graph.CreateProductInput) int
+		CreateProduct  func(childComplexity int, input dto.CreateProductRequest) int
 		DeleteCategory func(childComplexity int, id string) int
 		DeleteProduct  func(childComplexity int, id string) int
 		Login          func(childComplexity int, input dto.LoginRequest) int
@@ -85,9 +85,9 @@ type ComplexityRoot struct {
 		RefreshToken   func(childComplexity int, input dto.RefreshTokenRequest) int
 		Register       func(childComplexity int, input dto.RegisterRequest) int
 		RemoveFromCart func(childComplexity int, id string) int
-		UpdateCartItem func(childComplexity int, input dto.UpdateCartItemRequest) int
-		UpdateCategory func(childComplexity int, input dto.UpdateCategoryRequest) int
-		UpdateProduct  func(childComplexity int, input dto.UpdateProductRequest) int
+		UpdateCartItem func(childComplexity int, id string, input dto.UpdateCartItemRequest) int
+		UpdateCategory func(childComplexity int, id string, input dto.UpdateCategoryRequest) int
+		UpdateProduct  func(childComplexity int, id string, input dto.UpdateProductRequest) int
 		UpdateProfile  func(childComplexity int, input dto.UpdateProfileRequest) int
 	}
 
@@ -192,13 +192,13 @@ type MutationResolver interface {
 	Logout(ctx context.Context, input dto.RefreshTokenRequest) (bool, error)
 	UpdateProfile(ctx context.Context, input dto.UpdateProfileRequest) (*dto.UserResponse, error)
 	CreateCategory(ctx context.Context, input dto.CreateCategoryRequest) (*dto.CategoryResponse, error)
-	UpdateCategory(ctx context.Context, input dto.UpdateCategoryRequest) (*dto.CategoryResponse, error)
+	UpdateCategory(ctx context.Context, id string, input dto.UpdateCategoryRequest) (*dto.CategoryResponse, error)
 	DeleteCategory(ctx context.Context, id string) (bool, error)
-	CreateProduct(ctx context.Context, input graph.CreateProductInput) (*dto.ProductResponse, error)
-	UpdateProduct(ctx context.Context, input dto.UpdateProductRequest) (*dto.ProductResponse, error)
+	CreateProduct(ctx context.Context, input dto.CreateProductRequest) (*dto.ProductResponse, error)
+	UpdateProduct(ctx context.Context, id string, input dto.UpdateProductRequest) (*dto.ProductResponse, error)
 	DeleteProduct(ctx context.Context, id string) (bool, error)
 	AddToCart(ctx context.Context, input dto.AddToCartRequest) (*dto.CartResponse, error)
-	UpdateCartItem(ctx context.Context, input dto.UpdateCartItemRequest) (*dto.CartResponse, error)
+	UpdateCartItem(ctx context.Context, id string, input dto.UpdateCartItemRequest) (*dto.CartResponse, error)
 	RemoveFromCart(ctx context.Context, id string) (bool, error)
 	CreateOrder(ctx context.Context) (*dto.OrderResponse, error)
 }
@@ -380,7 +380,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutation.CreateProduct(childComplexity, args["input"].(graph.CreateProductInput)), true
+		return e.ComplexityRoot.Mutation.CreateProduct(childComplexity, args["input"].(dto.CreateProductRequest)), true
 	case "Mutation.deleteCategory":
 		if e.ComplexityRoot.Mutation.DeleteCategory == nil {
 			break
@@ -468,7 +468,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutation.UpdateCartItem(childComplexity, args["input"].(dto.UpdateCartItemRequest)), true
+		return e.ComplexityRoot.Mutation.UpdateCartItem(childComplexity, args["id"].(string), args["input"].(dto.UpdateCartItemRequest)), true
 	case "Mutation.updateCategory":
 		if e.ComplexityRoot.Mutation.UpdateCategory == nil {
 			break
@@ -479,7 +479,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutation.UpdateCategory(childComplexity, args["input"].(dto.UpdateCategoryRequest)), true
+		return e.ComplexityRoot.Mutation.UpdateCategory(childComplexity, args["id"].(string), args["input"].(dto.UpdateCategoryRequest)), true
 	case "Mutation.updateProduct":
 		if e.ComplexityRoot.Mutation.UpdateProduct == nil {
 			break
@@ -490,7 +490,7 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutation.UpdateProduct(childComplexity, args["input"].(dto.UpdateProductRequest)), true
+		return e.ComplexityRoot.Mutation.UpdateProduct(childComplexity, args["id"].(string), args["input"].(dto.UpdateProductRequest)), true
 	case "Mutation.updateProfile":
 		if e.ComplexityRoot.Mutation.UpdateProfile == nil {
 			break
@@ -1268,8 +1268,8 @@ func (ec *executionContext) field_Mutation_createProduct_args(ctx context.Contex
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
-		func(ctx context.Context, v any) (graph.CreateProductInput, error) {
-			return ec.unmarshalNCreateProductInput2githubᚗcomᚋmohamadmahdizrᚋRestAPIProjectᚋgraphᚋmodelᚐCreateProductInput(ctx, v)
+		func(ctx context.Context, v any) (dto.CreateProductRequest, error) {
+			return ec.unmarshalNCreateProductInput2githubᚗcomᚋmohamadmahdizrᚋRestAPIProjectᚋinternalᚋdtoᚐCreateProductRequest(ctx, v)
 		})
 	if err != nil {
 		return nil, err
@@ -1379,42 +1379,66 @@ func (ec *executionContext) field_Mutation_removeFromCart_args(ctx context.Conte
 func (ec *executionContext) field_Mutation_updateCartItem_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
 		func(ctx context.Context, v any) (dto.UpdateCartItemRequest, error) {
 			return ec.unmarshalNUpdateCartItemInput2githubᚗcomᚋmohamadmahdizrᚋRestAPIProjectᚋinternalᚋdtoᚐUpdateCartItemRequest(ctx, v)
 		})
 	if err != nil {
 		return nil, err
 	}
-	args["input"] = arg0
+	args["input"] = arg1
 	return args, nil
 }
 
 func (ec *executionContext) field_Mutation_updateCategory_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
 		func(ctx context.Context, v any) (dto.UpdateCategoryRequest, error) {
 			return ec.unmarshalNUpdateCategoryInput2githubᚗcomᚋmohamadmahdizrᚋRestAPIProjectᚋinternalᚋdtoᚐUpdateCategoryRequest(ctx, v)
 		})
 	if err != nil {
 		return nil, err
 	}
-	args["input"] = arg0
+	args["input"] = arg1
 	return args, nil
 }
 
 func (ec *executionContext) field_Mutation_updateProduct_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
-	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "id",
+		func(ctx context.Context, v any) (string, error) {
+			return ec.unmarshalNID2string(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["id"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
 		func(ctx context.Context, v any) (dto.UpdateProductRequest, error) {
 			return ec.unmarshalNUpdateProductInput2githubᚗcomᚋmohamadmahdizrᚋRestAPIProjectᚋinternalᚋdtoᚐUpdateProductRequest(ctx, v)
 		})
 	if err != nil {
 		return nil, err
 	}
-	args["input"] = arg0
+	args["input"] = arg1
 	return args, nil
 }
 
@@ -2238,7 +2262,7 @@ func (ec *executionContext) _Mutation_updateCategory(ctx context.Context, field 
 		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().UpdateCategory(ctx, fc.Args["input"].(dto.UpdateCategoryRequest))
+			return ec.Resolvers.Mutation().UpdateCategory(ctx, fc.Args["id"].(string), fc.Args["input"].(dto.UpdateCategoryRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.CategoryResponse) graphql.Marshaler {
@@ -2326,7 +2350,7 @@ func (ec *executionContext) _Mutation_createProduct(ctx context.Context, field g
 		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().CreateProduct(ctx, fc.Args["input"].(graph.CreateProductInput))
+			return ec.Resolvers.Mutation().CreateProduct(ctx, fc.Args["input"].(dto.CreateProductRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.ProductResponse) graphql.Marshaler {
@@ -2370,7 +2394,7 @@ func (ec *executionContext) _Mutation_updateProduct(ctx context.Context, field g
 		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().UpdateProduct(ctx, fc.Args["input"].(dto.UpdateProductRequest))
+			return ec.Resolvers.Mutation().UpdateProduct(ctx, fc.Args["id"].(string), fc.Args["input"].(dto.UpdateProductRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.ProductResponse) graphql.Marshaler {
@@ -2502,7 +2526,7 @@ func (ec *executionContext) _Mutation_updateCartItem(ctx context.Context, field 
 		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().UpdateCartItem(ctx, fc.Args["input"].(dto.UpdateCartItemRequest))
+			return ec.Resolvers.Mutation().UpdateCartItem(ctx, fc.Args["id"].(string), fc.Args["input"].(dto.UpdateCartItemRequest))
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *dto.CartResponse) graphql.Marshaler {
@@ -5118,8 +5142,8 @@ func UnmarshalCreateCategoryInput(ctx context.Context, raw any) (dto.CreateCateg
 	return out, err
 }
 
-func (ec *executionContext) unmarshalInputCreateProductInput(ctx context.Context, obj any) (graph.CreateProductInput, error) {
-	var it graph.CreateProductInput
+func (ec *executionContext) unmarshalInputCreateProductInput(ctx context.Context, obj any) (dto.CreateProductRequest, error) {
+	var it dto.CreateProductRequest
 	if obj == nil {
 		return it, nil
 	}
@@ -5177,7 +5201,7 @@ func (ec *executionContext) unmarshalInputCreateProductInput(ctx context.Context
 			if err != nil {
 				return it, err
 			}
-			it.Sku = data
+			it.SKU = data
 		}
 	}
 	return it, nil
@@ -5189,8 +5213,8 @@ func (ec *executionContext) unmarshalInputCreateProductInput(ctx context.Context
 //
 // ctx must come from a gqlgen request; outside one there is no unmarshaler to use
 // and the returned error says so.
-func UnmarshalCreateProductInput(ctx context.Context, raw any) (graph.CreateProductInput, error) {
-	var out graph.CreateProductInput
+func UnmarshalCreateProductInput(ctx context.Context, raw any) (dto.CreateProductRequest, error) {
+	var out dto.CreateProductRequest
 	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateProductInput", raw, &out)
 	return out, err
 }
@@ -6969,7 +6993,7 @@ func (ec *executionContext) unmarshalNCreateCategoryInput2githubᚗcomᚋmohamad
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNCreateProductInput2githubᚗcomᚋmohamadmahdizrᚋRestAPIProjectᚋgraphᚋmodelᚐCreateProductInput(ctx context.Context, v any) (graph.CreateProductInput, error) {
+func (ec *executionContext) unmarshalNCreateProductInput2githubᚗcomᚋmohamadmahdizrᚋRestAPIProjectᚋinternalᚋdtoᚐCreateProductRequest(ctx context.Context, v any) (dto.CreateProductRequest, error) {
 	res, err := ec.unmarshalInputCreateProductInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
 }

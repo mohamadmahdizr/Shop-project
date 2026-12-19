@@ -55,8 +55,8 @@ models:
     model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.CreateCategoryRequest
   UpdateCategoryInput:
     model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.UpdateCategoryRequest
-  CategoryProductInput:
-    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.CategoryProductRequest
+  CreateProductInput:
+    model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.CreateProductRequest
   UpdateProductInput:
     model: github.com/mohamadmahdizr/RestAPIProject/internal/dto.UpdateProductRequest
   ID:

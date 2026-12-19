@@ -18,15 +18,6 @@ type CategoryResponse struct {
 	IsActive    bool   `json:"is_active"`
 }
 
-type CategoryProductRequest struct {
-	CategoryID  uint   `json:"category_id" binding:"required"`
-	Name        string `json:"name" binding:"required"`
-	Description string `json:"description"`
-	Price       int    `json:"price" binding:"required ,gt=0"`
-	Stock       int    `json:"stock" binding:"min=0"`
-	SKU         string `json:"sku" binding:"required"`
-}
-
 type UpdateProductRequest struct {
 	CategoryID  uint    `json:"category_id" binding:"required"`
 	Name        string  `json:"name" binding:"required"`
