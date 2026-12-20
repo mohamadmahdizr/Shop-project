@@ -12,6 +12,9 @@ type CartService struct {
 	db *gorm.DB
 }
 
+// nolint directives: issues
+var _CartServiceInterface = (*CartService)(nil)
+
 func NewCartService(db *gorm.DB) *CartService {
 	return &CartService{
 		db: db,

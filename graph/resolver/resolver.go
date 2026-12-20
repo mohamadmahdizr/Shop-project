@@ -12,16 +12,18 @@ import (
 // here.
 
 type Resolver struct {
-	authService    *services.AuthService
-	productService *services.ProductServices
-	orderService   *services.OrderService
-	userService    *services.UserService
-	cartService    *services.CartService
+	authService    services.AuthServiceInterface
+	productService services.ProductServicesInterface
+	orderService   services.OrderServiceInterface
+	userService    services.UserServiceInterface
+	cartService    services.CartServiceInterface
 }
 
-func NewResolver(authService *services.AuthService, productService *services.ProductServices,
-	orderService *services.OrderService, userService *services.UserService,
-	cartService *services.CartService) *Resolver {
+func NewResolver(authService services.AuthServiceInterface,
+	productService services.ProductServicesInterface,
+	orderService services.OrderServiceInterface,
+	userService services.UserServiceInterface,
+	cartService services.CartServiceInterface) *Resolver {
 	return &Resolver{
 		authService:    authService,
 		productService: productService,

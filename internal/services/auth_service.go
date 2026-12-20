@@ -19,6 +19,9 @@ type AuthService struct {
 	eventPublisher Events.EventPublisher
 }
 
+// nolint directives: issues
+var _AuthServiceInterface = (*AuthService)(nil)
+
 func NewAuthService(db *gorm.DB, cfg *config.Config, event Events.EventPublisher) *AuthService {
 	return &AuthService{
 		db:             db,

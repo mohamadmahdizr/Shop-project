@@ -16,6 +16,9 @@ type ProductServices struct {
 	log *zerolog.Logger
 }
 
+// nolint directives: issues
+var _ProductServicesInterface = (*ProductServices)(nil)
+
 func NewProductServices(db *gorm.DB, logInp *zerolog.Logger) *ProductServices {
 	return &ProductServices{
 		db:  db,

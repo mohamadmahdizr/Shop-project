@@ -12,6 +12,9 @@ type UserService struct {
 	db *gorm.DB
 }
 
+// nolint directives: issues
+var _UserServiceInterface = (*UserService)(nil)
+
 func NewUserService(db *gorm.DB) *UserService {
 	return &UserService{db}
 }

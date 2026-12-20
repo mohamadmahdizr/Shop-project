@@ -15,6 +15,9 @@ type OrderService struct {
 	db *gorm.DB
 }
 
+// nolint directives: issues
+var _OrderServiceInterface = (*OrderService)(nil)
+
 func NewOrderService(db *gorm.DB) *OrderService {
 	return &OrderService{db: db}
 }

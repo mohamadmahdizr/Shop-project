@@ -15,6 +15,9 @@ type UploadService struct {
 	provider interfaces.UploadProvider
 }
 
+// nolint directives: issues
+var _UploadServiceInterface = (*UploadService)(nil)
+
 func NewUploadService(provider interfaces.UploadProvider) *UploadService {
 	return &UploadService{provider: provider}
 }
