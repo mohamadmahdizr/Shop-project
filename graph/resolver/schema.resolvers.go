@@ -15,6 +15,8 @@ import (
 )
 
 // Register is the resolver for the register field.
+//
+//nolint:gocritic // signature is dictated by gqlgen
 func (r *mutationResolver) Register(ctx context.Context, input dto.RegisterRequest) (*dto.AuthResponse, error) {
 	response, err := r.authService.Register(&input)
 	if err != nil {
@@ -226,7 +228,7 @@ func (r *queryResolver) Me(ctx context.Context) (*dto.UserResponse, error) {
 }
 
 // Products is the resolver for the products field.
-func (r *queryResolver) Products(ctx context.Context, page *int, limit *int) (*graph.ProductConnection, error) {
+func (r *queryResolver) Products(ctx context.Context, page, limit *int) (*graph.ProductConnection, error) {
 	p := 1
 	l := 1
 	if page != nil {
@@ -298,7 +300,7 @@ func (r *queryResolver) Cart(ctx context.Context) (*dto.CartResponse, error) {
 }
 
 // Orders is the resolver for the orders field.
-func (r *queryResolver) Orders(ctx context.Context, page *int, limit *int) (*graph.OrderConnection, error) {
+func (r *queryResolver) Orders(ctx context.Context, page, limit *int) (*graph.OrderConnection, error) {
 	UID, err := GetUserIDFromContext(ctx)
 	if err != nil {
 		return nil, err
@@ -359,6 +361,7 @@ func (r *Resolver) Mutation() graph1.MutationResolver { return &mutationResolver
 // Query returns graph1.QueryResolver implementation.
 func (r *Resolver) Query() graph1.QueryResolver { return &queryResolver{r} }
 
+//nolint:gocritic // signature is dictated by gqlgen
 type (
 	mutationResolver struct{ *Resolver }
 	queryResolver    struct{ *Resolver }

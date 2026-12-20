@@ -92,6 +92,7 @@ func (r *Resolver) ProductImage() graph.ProductImageResolver { return &productIm
 // User returns graph.UserResolver implementation.
 func (r *Resolver) User() graph.UserResolver { return &userResolver{r} }
 
+//nolint:gocritic // signature is dictated by gqlgen
 type (
 	cartResolver         struct{ *Resolver }
 	cartItemResolver     struct{ *Resolver }

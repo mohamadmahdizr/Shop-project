@@ -11,6 +11,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/mohamadmahdizr/RestAPIProject/graph"
 	"github.com/mohamadmahdizr/RestAPIProject/graph/resolver"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
 	"github.com/vektah/gqlparser/v2/ast"
 )
 
@@ -68,13 +69,13 @@ func (s *Server) GraphQLProtectedPlaygroundHandler() gin.HandlerFunc {
 
 func (s *Server) GraphqlMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		userID, _ := c.Get("user_id")
-		userRole, _ := c.Get("user_role")
-		userEmail, _ := c.Get("user_email")
+		userID, _ := c.Get(utils.UserIDKey)
+		userRole, _ := c.Get(utils.UserRoleKey)
+		userEmail, _ := c.Get(utils.UserEmailKey)
 
-		ctx := context.WithValue(c.Request.Context(), "user_id", userID)
-		ctx = context.WithValue(ctx, "user_role", userRole)
-		ctx = context.WithValue(ctx, "user_email", userEmail)
+		ctx := context.WithValue(c.Request.Context(), utils.UserIDKey, userID)
+		ctx = context.WithValue(ctx, utils.UserRoleKey, userRole)
+		ctx = context.WithValue(ctx, utils.UserEmailKey, userEmail)
 
 		c.Request = c.Request.WithContext(ctx)
 

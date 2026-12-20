@@ -1,0 +1,9 @@
+package utils
+
+type ContextKey string
+
+const (
+	UserIDKey    ContextKey = "user_id"
+	UserRoleKey  ContextKey = "user_role"
+	UserEmailKey ContextKey = "user_email"
+)
