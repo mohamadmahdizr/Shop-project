@@ -19,6 +19,7 @@ import (
 	"github.com/mohamadmahdizr/RestAPIProject/internal/interfaces"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/logger"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/providers"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/repositories"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/services"
 )
 
@@ -65,7 +66,11 @@ func main() {
 	gin.SetMode(cfg.Server.GinMode)
 	ctx := context.Background()
 	eventPubliser, _ := Events.NewEventPublisher(ctx, &cfg.AWS)
-	authService := services.NewAuthService(db, cfg, *eventPubliser)
+
+	userRepo := repositories.NewUserRepository(db)
+	cartRepo := repositories.NewCartRepository(db)
+
+	authService := services.NewAuthService(cfg, *eventPubliser, userRepo, cartRepo)
 	productService := services.NewProductServices(db, &log)
 	userServices := services.NewUserService(db)
 	cartService := services.NewCartService(db)

@@ -9,12 +9,13 @@ import (
 	"github.com/mohamadmahdizr/RestAPIProject/internal/config"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/models"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/repositories"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
-	"gorm.io/gorm"
 )
 
 type AuthService struct {
-	db             *gorm.DB
+	userRepo       repositories.UserRepositoryInterface
+	cartRepo       repositories.CartRepositoryInterface
 	config         *config.Config
 	eventPublisher Events.EventPublisher
 }
@@ -22,9 +23,13 @@ type AuthService struct {
 // nolint directives: issues
 var _AuthServiceInterface = (*AuthService)(nil)
 
-func NewAuthService(db *gorm.DB, cfg *config.Config, event Events.EventPublisher) *AuthService {
+func NewAuthService(cfg *config.Config,
+	event Events.EventPublisher,
+	userRepo repositories.UserRepositoryInterface,
+	cartRepo repositories.CartRepositoryInterface) *AuthService {
 	return &AuthService{
-		db:             db,
+		userRepo:       userRepo,
+		cartRepo:       cartRepo,
 		config:         cfg,
 		eventPublisher: event,
 	}
