@@ -242,23 +242,27 @@ func (p *ProductServices) SearchProduct(req *dto.SearchProductsRequest) ([]dto.P
 	var total int64
 	query.Count(&total)
 
-	var products []models.Product
+	type productWithRank struct {
+		models.Product
+		Rank float32 `gorm:"column:rank"`
+	}
+	var productsWithRank []productWithRank
 	if err := query.
 		Order("rank DESC , created_at DESC").
 		Preload("Category").
 		Preload("Images").
 		Offset(offset).
 		Limit(req.Limit).
-		Find(&products).
+		Find(&productsWithRank).
 		Error; err != nil {
 		return nil, nil, errors.New("error searching Products")
 	}
 
-	results := make([]dto.ProductSearchResult, len(products))
-	for i := range products {
+	results := make([]dto.ProductSearchResult, len(productsWithRank))
+	for i := range productsWithRank {
 		results[i] = dto.ProductSearchResult{
-			ProductResponse: p.ConvertToProductResponse(&products[i]),
-			Rank:            0.0,
+			ProductResponse: p.ConvertToProductResponse(&productsWithRank[i].Product),
+			Rank:            productsWithRank[i].Rank,
 		}
 	}
 	totalPages := int(math.Ceil(float64(total) / float64(req.Limit)))

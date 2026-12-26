@@ -5,7 +5,7 @@ BEGIN
     NEW.search_vector :=
               setweight(to_tsvector('english' , coalesce(NEW.name , '')), 'A') ||
               setweight(to_tsvector('english' , coalesce(NEW.description , '')), 'B') ||
-              setweight(to_tsvector('english' , coalesce(NEW.sku , '')), 'C') ||
+              setweight(to_tsvector('english' , coalesce(NEW.sku , '')), 'C');
     RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
