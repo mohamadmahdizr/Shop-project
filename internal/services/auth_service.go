@@ -36,8 +36,7 @@ func NewAuthService(cfg *config.Config,
 }
 
 func (as *AuthService) Register(req *dto.RegisterRequest) (*dto.AuthResponse, error) {
-	var existingUser models.User
-	if err := as.db.Where("email = ?", req.Email).First(&existingUser).Error; err == nil {
+	if _, err := as.userRepo.GetByEmail(req.Email); err == nil {
 		return nil, errors.New("user already exists")
 	}
 
@@ -54,23 +53,20 @@ func (as *AuthService) Register(req *dto.RegisterRequest) (*dto.AuthResponse, er
 		Phone:     req.Phone,
 		Role:      models.UserRoleCustomer,
 	}
-	if err := as.db.Omit("is_active").Create(&user).Error; err != nil {
+	if err := as.userRepo.Create(&user); err != nil {
 		return nil, err
 	}
 
 	cart := models.Cart{UserID: user.ID}
-	if err := as.db.Create(&cart).Error; err != nil {
+	if err := as.cartRepo.Create(&cart); err != nil {
 		fmt.Printf("Error creating cart: %v\n", err)
-	}
-	if err != nil {
-		return nil, err
 	}
 	return as.generateAuthResponse(&user)
 }
 
 func (as *AuthService) Login(request *dto.LoginRequest) (*dto.AuthResponse, error) {
 	var user models.User
-	if err := as.db.Where("email = ? AND is_active = ?", request.Email, true).First(&user).Error; err != nil {
+	if _, err := as.userRepo.GetByEmailAndActive(request.Email, true); err != nil {
 		return nil, err
 	}
 	if !utils.VerifyPassword(request.Password, user.Password) {
@@ -85,20 +81,21 @@ func (as *AuthService) RefreshToken(req *dto.RefreshTokenRequest) (*dto.AuthResp
 	if err != nil {
 		return nil, errors.New("invalid refresh token")
 	}
-	var RefreshToken models.RefreshToken
-	if err := as.db.Where("token = ? AND expires_at > ?", req.RefreshToken, claims.ExpiresAt).First(&RefreshToken).Error; err != nil {
+	RefreshToken, err := as.userRepo.GetValidRefreshToken(req.RefreshToken)
+	if err != nil {
 		return nil, errors.New("refresh token not found or expired")
 	}
-	var user models.User
-	if err := as.db.Where("email = ?", claims.Email).First(&user).Error; err != nil {
+
+	user, err := as.userRepo.GetByID(claims.UserID)
+	if err != nil {
 		return nil, errors.New("user not found")
 	}
-	as.db.Delete(&RefreshToken)
-	return as.generateAuthResponse(&user)
+	_ = as.userRepo.DeleteRefreshTokenByID(RefreshToken.UserID)
+	return as.generateAuthResponse(user)
 }
 
 func (as *AuthService) Logout(refreshToken string) error {
-	return as.db.Where("token = ?", refreshToken).Delete(&models.RefreshToken{}).Error
+	return as.userRepo.DeleteRefreshToken(refreshToken)
 }
 
 func (as *AuthService) generateAuthResponse(user *models.User) (*dto.AuthResponse, error) {
@@ -112,7 +109,7 @@ func (as *AuthService) generateAuthResponse(user *models.User) (*dto.AuthRespons
 		Token:     refreshToken,
 		ExpiresAt: time.Now().Add(as.config.JWT.RefreshTokenExpires),
 	}
-	as.db.Create(&refreshTokenModel)
+	_ = as.userRepo.CreateRefreshToken(&refreshTokenModel)
 	return &dto.AuthResponse{
 		AccessToken:  accessToken,
 		RefreshToken: refreshToken,

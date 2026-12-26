@@ -25,7 +25,7 @@ func (u *UserRepository) GetByEmail(email string) (*models.User, error) {
 	return &user, nil
 }
 
-func (u *UserRepository) GetByID(id int) (*models.User, error) {
+func (u *UserRepository) GetByID(id uint) (*models.User, error) {
 	var user models.User
 	if err := u.db.Where("id = ?", id).First(&user).Error; err != nil {
 		return nil, err
@@ -67,6 +67,6 @@ func (u *UserRepository) DeleteRefreshToken(token string) error {
 	return u.db.Where("refresh_token = ? ", token, time.Now()).
 		Delete(&models.RefreshToken{}).Error
 }
-func (u *UserRepository) DeleteRefreshTokenByID(ID uint) error {
-	return u.db.Delete(&models.RefreshToken{}, ID).Error
+func (u *UserRepository) DeleteRefreshTokenByID(id uint) error {
+	return u.db.Delete(&models.RefreshToken{}, id).Error
 }
