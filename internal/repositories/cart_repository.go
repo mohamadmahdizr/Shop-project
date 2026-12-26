@@ -16,14 +16,18 @@ func NewCartRepository(db *gorm.DB) *CartRepository {
 }
 
 func (cr *CartRepository) GetByUserID(userID int) (*models.Cart, error) {
-	return nil, nil
+	var cart models.Cart
+	if err := cr.db.Where("user_id = ?", userID).First(&cart).Error; err != nil {
+		return nil, err
+	}
+	return &cart, nil
 }
 func (cr *CartRepository) Create(cart *models.Cart) error {
-	return nil
+	return cr.db.Create(cart).Error
 }
 func (cr *CartRepository) Update(cart *models.Cart) error {
-	return nil
+	return cr.db.Save(cart).Error
 }
 func (cr *CartRepository) Delete(id uint) error {
-	return nil
+	return cr.db.Delete(&models.Cart{}, id).Error
 }
