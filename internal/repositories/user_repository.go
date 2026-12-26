@@ -1,6 +1,8 @@
 package repositories
 
 import (
+	"time"
+
 	"github.com/mohamadmahdizr/RestAPIProject/internal/models"
 	"gorm.io/gorm"
 )
@@ -16,33 +18,55 @@ func NewUserRepository(db *gorm.DB) *UserRepository {
 }
 
 func (u *UserRepository) GetByEmail(email string) (*models.User, error) {
-	return nil, nil
+	var user models.User
+	if err := u.db.Where("email = ?", email).First(&user).Error; err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
+
 func (u *UserRepository) GetByID(id int) (*models.User, error) {
-	return nil, nil
+	var user models.User
+	if err := u.db.Where("id = ?", id).First(&user).Error; err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
+
 func (u *UserRepository) GetByEmailAndActive(email string, isActive bool) (*models.User, error) {
-	return nil, nil
+	var user models.User
+	if err := u.db.Where("email = ? AND is_active = ?", email, isActive).First(&user).Error; err != nil {
+		return nil, err
+	}
+	return &user, nil
 }
-func (u *UserRepository) Create(user *models.User) (*models.User, error) {
-	return nil, nil
+
+func (u *UserRepository) Create(user *models.User) error {
+	return u.db.Create(user).Error
 }
-func (u *UserRepository) Update(user *models.User) (*models.User, error) {
-	return nil, nil
+
+func (u *UserRepository) Update(user *models.User) error {
+	return u.db.Save(user).Error
 }
 func (u *UserRepository) Delete(id uint) error {
-	return nil
+	return u.db.Delete(&models.User{}, id).Error
 }
 
 func (u *UserRepository) CreateRefreshToken(token *models.RefreshToken) error {
-	return nil
+	return u.db.Create(token).Error
 }
 func (u *UserRepository) GetValidRefreshToken(token string) (*models.RefreshToken, error) {
-	return nil, nil
+	var refreshToken models.RefreshToken
+	if err := u.db.Where("refresh_token = ? AND expired_at > ?", token, time.Now()).
+		First(&refreshToken).Error; err != nil {
+		return nil, err
+	}
+	return &refreshToken, nil
 }
 func (u *UserRepository) DeleteRefreshToken(token string) error {
-	return nil
+	return u.db.Where("refresh_token = ? ", token, time.Now()).
+		Delete(&models.RefreshToken{}).Error
 }
 func (u *UserRepository) DeleteRefreshTokenByID(ID uint) error {
-	return nil
+	return u.db.Delete(&models.RefreshToken{}, ID).Error
 }

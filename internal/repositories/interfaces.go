@@ -6,8 +6,8 @@ type UserRepositoryInterface interface {
 	GetByEmail(email string) (*models.User, error)
 	GetByID(id int) (*models.User, error)
 	GetByEmailAndActive(email string, isActive bool) (*models.User, error)
-	Create(user *models.User) (*models.User, error)
-	Update(user *models.User) (*models.User, error)
+	Create(user *models.User) error
+	Update(user *models.User) error
 	Delete(id uint) error
 
 	CreateRefreshToken(token *models.RefreshToken) error
