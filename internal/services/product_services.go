@@ -212,3 +212,61 @@ func (p *ProductServices) AddProductImages(productID uint, url, altText string) 
 	}
 	return p.db.Create(&img).Error
 }
+
+func (p *ProductServices) SearchProduct(req *dto.SearchProductsRequest) ([]dto.ProductSearchResult, *utils.PeginationMeta, error) {
+	if req.Limit < 1 {
+		req.Limit = 1
+	}
+	if req.Limit > 100 {
+		req.Limit = 100
+	}
+	if req.Page < 1 {
+		req.Page = 1
+	}
+
+	offset := (req.Page - 1) * req.Limit
+
+	query := p.db.Model(&models.Product{}).
+		Select("products.*, ts_rank(search_vector, plainto_tsquery('english' , ?)) as rank", req.Query).
+		Where("search_vector @@ plainto_tsquery('english' , ?)", req.Query).
+		Where("is_active = ?", true)
+	if req.CategoryID != nil {
+		query = query.Where("category_id = ?", req.CategoryID)
+	}
+	if req.MinPrice != nil {
+		query = query.Where("price>?", req.MinPrice)
+	}
+	if req.MaxPrice != nil {
+		query = query.Where("price<?", req.MaxPrice)
+	}
+	var total int64
+	query.Count(&total)
+
+	var products []models.Product
+	if err := query.
+		Order("rank DESC , created_at DESC").
+		Preload("Category").
+		Preload("Images").
+		Offset(offset).
+		Limit(req.Limit).
+		Find(&products).
+		Error; err != nil {
+		return nil, nil, errors.New("error searching Products")
+	}
+
+	results := make([]dto.ProductSearchResult, len(products))
+	for i := range products {
+		results[i] = dto.ProductSearchResult{
+			ProductResponse: p.ConvertToProductResponse(&products[i]),
+			Rank:            0.0,
+		}
+	}
+	totalPages := int(math.Ceil(float64(total) / float64(req.Limit)))
+	paginationData := &utils.PeginationMeta{
+		Total:      total,
+		TotalPages: totalPages,
+		Limit:      req.Limit,
+		Page:       req.Page,
+	}
+	return results, paginationData, nil
+}

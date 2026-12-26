@@ -59,6 +59,8 @@ type ProductServicesInterface interface {
 	GetCategory() ([]dto.CategoryResponse, error)
 
 	CreateCategory(req *dto.CreateCategoryRequest) (*dto.CategoryResponse, error)
+
+	SearchProduct(req *dto.SearchProductsRequest) ([]dto.ProductSearchResult, *utils.PeginationMeta, error)
 }
 
 type UploadServiceInterface interface {
