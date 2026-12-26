@@ -282,3 +282,18 @@ func (s *Server) uploadProductImage(c *gin.Context) {
 	}
 	utils.SuccessResponse(c, map[string]string{"url": url}, "AddProductImages success")
 }
+
+func (s *Server) searchProducts(c *gin.Context) {
+	var request dto.SearchProductsRequest
+	if err := c.ShouldBind(&request); err != nil {
+		utils.BadRequestResponse(c, err, "Invalid request")
+		return
+	}
+	result, meta, err := s.productService.SearchProduct(&request)
+	if err != nil {
+		utils.InternalServerErrorResponse(c, err, "SearchProducts failed")
+		return
+	}
+
+	utils.PeginatedSuccessResponse(c, result, "SearchProducts success", *meta)
+}
