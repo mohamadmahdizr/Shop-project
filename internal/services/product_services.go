@@ -242,7 +242,7 @@ func (p *ProductServices) SearchProduct(req *dto.SearchProductsRequest) ([]dto.P
 	total := p.productRepo.GetCount(query)
 
 	var productsWithRank []repositories.ProductWithRank
-	productsWithRank, err := p.productRepo.SearchResult(query, req.Limit, offset)
+	productsWithRank, err := p.productRepo.SearchResult(query, offset, req.Limit)
 	if err != nil {
 		return nil, nil, errors.New("error searching Products")
 	}

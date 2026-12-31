@@ -107,15 +107,15 @@ func (p *ProductRepository) InitializeQuery(q string) *gorm.DB {
 }
 
 func (p *ProductRepository) SearchByMinPrice(db *gorm.DB, minPrice float64) *gorm.DB {
-	return p.db.Where("price>?", minPrice)
+	return db.Where("price>?", minPrice)
 }
 
 func (p *ProductRepository) SearchByMaxPrice(db *gorm.DB, maxPrice float64) *gorm.DB {
-	return p.db.Where("price<?", maxPrice)
+	return db.Where("price<?", maxPrice)
 }
 
 func (p *ProductRepository) SearchByCategoryID(db *gorm.DB, categoryID uint) *gorm.DB {
-	return p.db.Where("category_id = ?", categoryID)
+	return db.Where("category_id = ?", categoryID)
 }
 
 func (p *ProductRepository) GetCount(db *gorm.DB) int64 {
