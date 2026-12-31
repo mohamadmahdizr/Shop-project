@@ -239,8 +239,7 @@ func (p *ProductServices) SearchProduct(req *dto.SearchProductsRequest) ([]dto.P
 	if req.MaxPrice != nil {
 		query = p.productRepo.SearchByMaxPrice(query, *req.MaxPrice)
 	}
-	var total int64
-	total = p.productRepo.GetCount(query)
+	total := p.productRepo.GetCount(query)
 
 	var productsWithRank []repositories.ProductWithRank
 	productsWithRank, err := p.productRepo.SearchResult(query, req.Limit, offset)
