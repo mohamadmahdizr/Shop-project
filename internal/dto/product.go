@@ -66,7 +66,7 @@ type ProductImageResponse struct {
 }
 
 type SearchProductsRequest struct {
-	Query      string   `form:"q"binding:"required,min=1"`
+	Query      string   `form:"q" binding:"required,min=1"`
 	Limit      int      `form:"limit"`
 	Page       int      `form:"page"`
 	CategoryID *uint    `form:"category_id"`
