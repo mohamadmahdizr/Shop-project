@@ -1,3 +1,4 @@
+# Build artifacts
 bin/
 *.exe
 *.exe~
@@ -5,28 +6,43 @@ bin/
 *.dylib
 *.so
 
-
+# Test
 *.test
-
 *.out
 
+# Dependencies
 vendor/
-
 go.work
 
+# Environment & config (never commit secrets)
 .env
+.env.local
+.env.*.local
+configs/config.yaml
+configs/*.local.yaml
 
+# IDE
 .vscode/
 .idea/
 *.swp
 *.swo
 
+# OS
 .DS_Store
 Thumbs.db
 
+# Uploads & generated
 uploads/
+docs/
+tmp/
 
+# Database
 *.db
 *.sqlite
 
+# Logs
 *.log
+
+# Binary
+/app
+/server
