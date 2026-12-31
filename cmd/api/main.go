@@ -70,11 +70,12 @@ func main() {
 	userRepo := repositories.NewUserRepository(db)
 	cartRepo := repositories.NewCartRepository(db)
 	productRepo := repositories.NewProductRepository(db)
+	orderRepo := repositories.NewOrderRepository()
 	authService := services.NewAuthService(cfg, *eventPubliser, userRepo, cartRepo)
 	productService := services.NewProductServices(productRepo, &log)
 	userServices := services.NewUserService(db)
 	cartService := services.NewCartService(db)
-	orderService := services.NewOrderService(db)
+	orderService := services.NewOrderService(db, orderRepo, cartRepo, productRepo)
 	var uploadProvider interfaces.UploadProvider
 	if cfg.Upload.Provider == "s3" {
 		uploadProvider = providers.NewS3Provider(cfg)

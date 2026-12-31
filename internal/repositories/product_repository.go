@@ -78,6 +78,10 @@ func (p *ProductRepository) UpdateProduct(product *models.Product) error {
 	return p.db.Save(product).Error
 }
 
+func (p *ProductRepository) UpdateProductWithTx(tx *gorm.DB, product *models.Product) error {
+	return tx.Save(product).Error
+}
+
 func (p *ProductRepository) DeleteProduct(id uint) error {
 	return p.db.Delete(&models.Product{}, id).Error
 }

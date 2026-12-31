@@ -6,7 +6,6 @@ import (
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/models"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
-	"gorm.io/gorm"
 )
 
 type AuthServiceInterface interface {
@@ -34,9 +33,9 @@ type OrderServiceInterface interface {
 
 	GetOrders(userID uint, page, limit int) ([]dto.OrderResponse, *utils.PeginationMeta, error)
 
-	getOrderResponse(orderID uint, tx *gorm.DB) (*dto.OrderResponse, error)
-
 	CreateOrder(userID uint) (*dto.OrderResponse, error)
+
+	UpdateOrderStatus(orderID uint, status models.OrderStatus) error
 }
 
 type ProductServicesInterface interface {

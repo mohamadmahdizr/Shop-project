@@ -20,10 +20,16 @@ type UserRepositoryInterface interface {
 }
 
 type CartRepositoryInterface interface {
-	GetByUserID(userID int) (*models.Cart, error)
+	GetByUserID(tx *gorm.DB, userID uint) (*models.Cart, error)
+	GetWithItems(tx *gorm.DB, userID uint) (*models.Cart, error)
+	GetByID(tx *gorm.DB, id uint) (*models.Cart, error)
 	Create(cart *models.Cart) error
-	Update(cart *models.Cart) error
-	Delete(id uint) error
+	CreateWithTx(tx *gorm.DB, cart *models.Cart) error
+	ClearItems(tx *gorm.DB, cartID uint) error
+	AddItem(tx *gorm.DB, item *models.CartItem) error
+	UpdateItem(tx *gorm.DB, item *models.CartItem) error
+	DeleteItem(tx *gorm.DB, itemID uint) error
+	GetItem(tx *gorm.DB, itemID uint) (*models.CartItem, error)
 }
 
 type ProductRepositoryInterface interface {
@@ -38,6 +44,7 @@ type ProductRepositoryInterface interface {
 	GetProducts(limit, offset int) ([]models.Product, error)
 	GetProductsCount() (int64, error)
 	UpdateProduct(product *models.Product) error
+	UpdateProductWithTx(tx *gorm.DB, product *models.Product) error
 	DeleteProduct(id uint) error
 
 	CreateProductImage(product *models.ProductImage) error

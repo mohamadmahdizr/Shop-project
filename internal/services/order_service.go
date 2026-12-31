@@ -7,33 +7,48 @@ import (
 
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/models"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/repositories"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
 	"gorm.io/gorm"
 )
 
 type OrderService struct {
-	db *gorm.DB
+	db           *gorm.DB
+	orderRepo    repositories.OrderRepository
+	cartRepo     repositories.CartRepositoryInterface
+	productRepo  repositories.ProductRepositoryInterface
 }
 
-// nolint directives: issues
 var _OrderServiceInterface = (*OrderService)(nil)
 
-func NewOrderService(db *gorm.DB) *OrderService {
-	return &OrderService{db: db}
+func NewOrderService(
+	db *gorm.DB,
+	orderRepo repositories.OrderRepository,
+	cartRepo repositories.CartRepositoryInterface,
+	productRepo repositories.ProductRepositoryInterface,
+) *OrderService {
+	return &OrderService{
+		db:          db,
+		orderRepo:   orderRepo,
+		cartRepo:    cartRepo,
+		productRepo: productRepo,
+	}
 }
 
 func (o *OrderService) CreateOrder(userID uint) (*dto.OrderResponse, error) {
 	var orderResponse *dto.OrderResponse
 
 	err := o.db.Transaction(func(tx *gorm.DB) error {
-		var cart models.Cart
-		if err := tx.Preload("CartItems.Product").Where("user_id = ?", userID).First(&cart).Error; err != nil {
+		// 1. Get cart with items
+		cart, err := o.cartRepo.GetWithItems(tx, userID)
+		if err != nil {
 			return errors.New("cart not found")
 		}
 		if len(cart.CartItems) == 0 {
 			return errors.New("no cart items")
 		}
 
+		// 2. Validate stock & build order items
 		var totalAmount float64
 		var orderItems []models.OrderItem
 
@@ -43,6 +58,7 @@ func (o *OrderService) CreateOrder(userID uint) (*dto.OrderResponse, error) {
 			if uint(cartItem.Product.Stock) < cartItem.Quantity {
 				return fmt.Errorf("not enough stock for product: %s", cartItem.Product.Name)
 			}
+
 			totalAmount += float64(cartItem.Quantity) * cartItem.Product.Price
 			orderItems = append(orderItems, models.OrderItem{
 				ProductID: cartItem.ProductID,
@@ -50,34 +66,44 @@ func (o *OrderService) CreateOrder(userID uint) (*dto.OrderResponse, error) {
 				Price:     cartItem.Product.Price,
 			})
 
+			// 3. Decrement product stock
 			cartItem.Product.Stock -= int(cartItem.Quantity)
-			if err := tx.Save(&cartItem.Product).Error; err != nil {
-				return errors.New("failed to save product")
+			if err := o.productRepo.UpdateProductWithTx(tx, &cartItem.Product); err != nil {
+				return errors.New("failed to update product stock")
 			}
 		}
+
+		// 4. Create order
 		order := models.Order{
 			UserID:      userID,
 			Status:      models.OrderStatusPending,
 			TotalAmount: totalAmount,
 			OrderItems:  orderItems,
 		}
-		if err := tx.Create(&order).Error; err != nil {
-			return errors.New("failed to save order")
-		}
-		if err := tx.Where("cart_id = ?", cart.ID).Delete(&models.CartItem{}).Error; err != nil {
-			return errors.New("failed to delete cart item")
+		if err := o.orderRepo.Create(tx, &order); err != nil {
+			return errors.New("failed to create order")
 		}
 
-		response, err := o.getOrderResponse(order.ID, tx)
+		// 5. Create order items
+		if err := o.orderRepo.CreateItems(tx, orderItems); err != nil {
+			return errors.New("failed to create order items")
+		}
 
+		// 6. Clear cart
+		if err := o.cartRepo.ClearItems(tx, cart.ID); err != nil {
+			return errors.New("failed to clear cart")
+		}
+
+		// 7. Load full order with relations for response
+		fullOrder, err := o.orderRepo.GetByID(tx, order.ID)
 		if err != nil {
-			return errors.New("failed to get order response")
+			return errors.New("failed to get created order")
 		}
 
-		orderResponse = response
+		response := o.convertToOrderResponse(fullOrder)
+		orderResponse = &response
 
 		return nil
-
 	})
 
 	if err != nil {
@@ -93,7 +119,7 @@ func (o *OrderService) convertToOrderResponse(order *models.Order) dto.OrderResp
 		orderItems[i] = dto.OrderItemResponse{
 			ID: item.ID,
 			Product: dto.ProductResponse{
-				ID:          item.ProductID,
+				ID:          item.Product.ID,
 				Name:        item.Product.Name,
 				Price:       item.Product.Price,
 				Stock:       item.Product.Stock,
@@ -124,15 +150,6 @@ func (o *OrderService) convertToOrderResponse(order *models.Order) dto.OrderResp
 	}
 }
 
-func (o *OrderService) getOrderResponse(orderID uint, tx *gorm.DB) (*dto.OrderResponse, error) {
-	var order models.Order
-	if err := tx.Preload("OrderItems.Product.Category").First(&order, "id = ?", orderID).Error; err != nil {
-		return nil, errors.New("order not found")
-	}
-	response := o.convertToOrderResponse(&order)
-	return &response, nil
-}
-
 func (o *OrderService) GetOrders(userID uint, page, limit int) ([]dto.OrderResponse, *utils.PeginationMeta, error) {
 	if page < 1 {
 		page = 1
@@ -144,37 +161,39 @@ func (o *OrderService) GetOrders(userID uint, page, limit int) ([]dto.OrderRespo
 		limit = 100
 	}
 	offset := (page - 1) * limit
-	var orders []models.Order
-	var totalNumberOfItem int64
-	o.db.Where("user_id = ?", userID).Find(&orders).Count(&totalNumberOfItem)
-	if err := o.db.Preload("OrderItems.Product.Category").
-		Where("user_id = ?", userID).
-		Offset(offset).
-		Limit(limit).
-		Find(&orders).Error; err != nil {
+
+	orders, total, err := o.orderRepo.GetByUserID(o.db, userID, limit, offset)
+	if err != nil {
 		return nil, nil, errors.New("failed to find orders")
 	}
+
 	response := make([]dto.OrderResponse, len(orders))
 	for i := range orders {
-		order := orders[i]
-		response[i] = o.convertToOrderResponse(&order)
+		response[i] = o.convertToOrderResponse(&orders[i])
 	}
-	totalPage := int(math.Ceil(float64(totalNumberOfItem) / float64(limit)))
+
+	totalPages := int(math.Ceil(float64(total) / float64(limit)))
 	meta := &utils.PeginationMeta{
 		Page:       page,
 		Limit:      limit,
-		Total:      totalNumberOfItem,
-		TotalPages: totalPage,
+		Total:      total,
+		TotalPages: totalPages,
 	}
 	return response, meta, nil
 }
 
 func (o *OrderService) GetOrder(userID, orderID uint) (*dto.OrderResponse, error) {
-	var order models.Order
-	if err := o.db.Preload("OrderItems.Product.Category").
-		Where("user_id = ? AND id = ?", userID, orderID).First(&order).Error; err != nil {
+	order, err := o.orderRepo.GetByID(o.db, orderID)
+	if err != nil {
 		return nil, errors.New("order not found")
 	}
-	response := o.convertToOrderResponse(&order)
+	if order.UserID != userID {
+		return nil, errors.New("order not found")
+	}
+	response := o.convertToOrderResponse(order)
 	return &response, nil
+}
+
+func (o *OrderService) UpdateOrderStatus(orderID uint, status models.OrderStatus) error {
+	return o.orderRepo.UpdateStatus(o.db, orderID, status)
 }
