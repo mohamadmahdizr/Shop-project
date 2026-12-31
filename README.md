@@ -1,29 +1,29 @@
-# Shop Project - REST API
+# Go REST API — Shop/Products Demo
 
-A production-ready Go REST API for an e-commerce shop built with clean architecture, featuring authentication, products, cart, orders, and file uploads.
+A production-ready, clean-architecture Go REST API demonstrating products, cart, orders, and search. Built as a learning/reference project.
 
 ## Features
 
-- **Authentication** — JWT access/refresh tokens, registration, login, logout
-- **Products** — CRUD, categories, images, full-text search with PostgreSQL tsvector
+- **Authentication** — JWT access/refresh tokens, register, login, logout
+- **Products & Categories** — CRUD, images, stock, SKU
 - **Cart** — Add/update/remove items, stock validation
-- **Orders** — Create from cart, atomic transactions with stock decrement
-- **File Upload** — Local or S3 storage for product images
-- **Search** — Full-text search with ranking, filters (category, price range)
-- **Pagination** — Consistent pagination across all list endpoints
-- **Swagger/OpenAPI** — Auto-generated API docs
+- **Orders** — Create from cart with atomic transactions (stock decrement)
+- **File Upload** — Local or S3 storage
+- **Full-Text Search** — PostgreSQL tsvector with ranking + filters (category, price range)
+- **Pagination** — Consistent across all list endpoints
+- **Swagger/OpenAPI** — Auto-generated docs
 
 ## Tech Stack
 
 | Layer | Technology |
 |-------|------------|
 | Language | Go 1.21+ |
-| Framework | Gin (HTTP) |
+| Framework | Gin |
 | Database | PostgreSQL + GORM |
 | Auth | JWT (golang-jwt) |
 | Logging | zerolog |
 | Config | Viper (env + yaml) |
-| Docs | swaggo (Swagger) |
+| Docs | swaggo |
 | Storage | Local / AWS S3 |
 
 ## Project Structure
@@ -31,18 +31,18 @@ A production-ready Go REST API for an e-commerce shop built with clean architect
 ```
 .
 ├── cmd/
-│   └── api/                 # Application entry point
+│   └── api/                 # Entry point
 ├── internal/
-│   ├── config/              # Configuration loading
+│   ├── config/              # Configuration
 │   ├── database/            # DB connection & migration
 │   ├── logger/              # Structured logging
 │   ├── models/              # GORM models (User, Product, Order, Cart...)
 │   ├── dto/                 # Request/Response DTOs
-│   ├── repositories/        # Data access layer (interfaces + impl)
-│   ├── services/            # Business logic layer
+│   ├── repositories/        # Data access (interfaces + impl)
+│   ├── services/            # Business logic
 │   ├── Server/              # HTTP routing & middleware
 │   ├── interfaces/          # Service interfaces
-│   ├── providers/           # External providers (S3, etc.)
+│   ├── providers/           # External providers (S3)
 │   ├── Events/              # Event publishing
 │   └── utils/               # Helpers (password, JWT, pagination)
 ├── configs/                 # YAML config files
