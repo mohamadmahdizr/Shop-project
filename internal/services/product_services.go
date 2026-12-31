@@ -6,23 +6,24 @@ import (
 
 	"github.com/mohamadmahdizr/RestAPIProject/internal/dto"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/models"
+	"github.com/mohamadmahdizr/RestAPIProject/internal/repositories"
 	"github.com/mohamadmahdizr/RestAPIProject/internal/utils"
 	"github.com/rs/zerolog"
-	"gorm.io/gorm"
 )
 
 type ProductServices struct {
-	db  *gorm.DB
-	log *zerolog.Logger
+	productRepo repositories.ProductRepositoryInterface
+	log         *zerolog.Logger
 }
 
 // nolint directives: issues
 var _ProductServicesInterface = (*ProductServices)(nil)
 
-func NewProductServices(db *gorm.DB, logInp *zerolog.Logger) *ProductServices {
+func NewProductServices(productRepo repositories.ProductRepositoryInterface,
+	logInp *zerolog.Logger) *ProductServices {
 	return &ProductServices{
-		db:  db,
-		log: logInp,
+		productRepo: productRepo,
+		log:         logInp,
 	}
 }
 
@@ -31,7 +32,7 @@ func (p *ProductServices) CreateCategory(req *dto.CreateCategoryRequest) (*dto.C
 		Name:        req.Name,
 		Description: req.Description,
 	}
-	if err := p.db.Omit("is_active").Create(&category).Error; err != nil {
+	if _, err := p.productRepo.CreateCategory(&category); err != nil {
 		return nil, errors.New("error creating Category")
 	}
 	return &dto.CategoryResponse{
@@ -46,7 +47,7 @@ func (p *ProductServices) CreateCategory(req *dto.CreateCategoryRequest) (*dto.C
 
 func (p *ProductServices) GetCategory() ([]dto.CategoryResponse, error) {
 	var category []models.Category
-	if err := p.db.Where("is_active = ?", true).Find(&category).Error; err != nil {
+	if _, err := p.productRepo.GetCategories(); err != nil {
 		return nil, errors.New("error getting Categories")
 	}
 
@@ -65,13 +66,14 @@ func (p *ProductServices) GetCategory() ([]dto.CategoryResponse, error) {
 }
 
 func (p *ProductServices) UpdateCategory(id uint, req *dto.UpdateCategoryRequest) (*dto.CategoryResponse, error) {
-	var category models.Category
-	if err := p.db.Where("id = ?", id).First(&category).Error; err != nil {
+	var category *models.Category
+	category, err := p.productRepo.GetCategoryByID(id)
+	if err != nil {
 		return nil, errors.New("error finding Category")
 	}
 	category.Name = req.Name
 	category.Description = req.Description
-	if err := p.db.Save(&category).Error; err != nil {
+	if _, err := p.productRepo.UpdateCategory(category); err != nil {
 		return nil, errors.New("error updating Category")
 	}
 	return &dto.CategoryResponse{
@@ -85,7 +87,7 @@ func (p *ProductServices) UpdateCategory(id uint, req *dto.UpdateCategoryRequest
 }
 
 func (p *ProductServices) DeleteCategory(id uint) error {
-	return p.db.Delete(&models.Category{}, id).Error
+	return p.productRepo.DeleteCategory(id)
 }
 
 func (p *ProductServices) ConvertToProductResponse(product *models.Product) dto.ProductResponse {
@@ -130,19 +132,19 @@ func (p *ProductServices) CreateProduct(req *dto.CreateProductRequest) (*dto.Pro
 		Stock:       req.Stock,
 		Price:       req.Price,
 	}
-	if err := p.db.Omit("is_active").Create(&product).Error; err != nil {
+	if _, err := p.productRepo.CreateProduct(&product); err != nil {
 		return nil, errors.New("error creating Product")
 	}
 	return p.GetProduct(product.ID)
 }
 
 func (p *ProductServices) GetProduct(id uint) (*dto.ProductResponse, error) {
-	var product models.Product
-	if err := p.db.Preload("Category").Preload("Images").
-		Where("id = ?", id).First(&product).Error; err != nil {
+	var product *models.Product
+	product, err := p.productRepo.GetProduct(id)
+	if err != nil {
 		return nil, errors.New("error getting Product")
 	}
-	response := p.ConvertToProductResponse(&product)
+	response := p.ConvertToProductResponse(product)
 	return &response, nil
 }
 
@@ -156,10 +158,9 @@ func (p *ProductServices) GetProducts(page, limit int) ([]dto.ProductResponse, *
 	offset := (page - 1) * limit
 	var total int64
 	var products []models.Product
-	p.db.Where("is_active = ?", true).Count(&total)
-	if err := p.db.Preload("Category").Preload("Images").
-		Where("is_active = ?", true).
-		Offset(offset).Limit(limit).Find(&products).Error; err != nil {
+	total, _ = p.productRepo.GetProductsCount()
+	products, err := p.productRepo.GetProducts(limit, offset)
+	if err != nil {
 		return nil, nil, errors.New("error getting Products")
 	}
 	totalPages := int(math.Ceil(float64(total) / float64(limit)))
@@ -177,8 +178,9 @@ func (p *ProductServices) GetProducts(page, limit int) ([]dto.ProductResponse, *
 }
 
 func (p *ProductServices) UpdateProduct(id uint, req *dto.UpdateProductRequest) (*dto.ProductResponse, error) {
-	var product models.Product
-	if err := p.db.Where("id = ?", id).First(&product).Error; err != nil {
+	var product *models.Product
+	product, err := p.productRepo.GetProduct(id)
+	if err != nil {
 		return nil, errors.New("error getting Product")
 	}
 	product.Name = req.Name
@@ -189,19 +191,20 @@ func (p *ProductServices) UpdateProduct(id uint, req *dto.UpdateProductRequest) 
 	if req.IsActive != nil {
 		product.IsActive = *req.IsActive
 	}
-	if err := p.db.Save(&product).Error; err != nil {
+	if err := p.productRepo.UpdateProduct(product); err != nil {
 		return nil, errors.New("error updating Product")
 	}
 	return p.GetProduct(product.ID)
 }
 
 func (p *ProductServices) DeleteProduct(id uint) error {
-	return p.db.Delete(&models.Product{}, id).Error
+	return p.productRepo.DeleteProduct(id)
 }
 
 func (p *ProductServices) AddProductImages(productID uint, url, altText string) error {
 	var count int64
-	if err := p.db.Model(&models.ProductImage{}).Where("id = ?", productID).Count(&count).Error; err != nil {
+	count, err := p.productRepo.GetProductImageCount(productID)
+	if err != nil {
 		return err
 	}
 	img := models.ProductImage{
@@ -210,7 +213,7 @@ func (p *ProductServices) AddProductImages(productID uint, url, altText string) 
 		AltText:   altText,
 		IsPrimary: count == 0,
 	}
-	return p.db.Create(&img).Error
+	return p.productRepo.CreateProductImage(&img)
 }
 
 func (p *ProductServices) SearchProduct(req *dto.SearchProductsRequest) ([]dto.ProductSearchResult, *utils.PeginationMeta, error) {
@@ -226,38 +229,24 @@ func (p *ProductServices) SearchProduct(req *dto.SearchProductsRequest) ([]dto.P
 
 	offset := (req.Page - 1) * req.Limit
 
-	query := p.db.Model(&models.Product{}).
-		Select("products.*, ts_rank(search_vector, plainto_tsquery('english' , ?)) as rank", req.Query).
-		Where("search_vector @@ plainto_tsquery('english' , ?)", req.Query).
-		Where("is_active = ?", true)
+	query := p.productRepo.InitializeQuery(req.Query)
 	if req.CategoryID != nil {
-		query = query.Where("category_id = ?", req.CategoryID)
+		query = p.productRepo.SearchByCategoryID(query, *req.CategoryID)
 	}
 	if req.MinPrice != nil {
-		query = query.Where("price>?", req.MinPrice)
+		query = p.productRepo.SearchByMinPrice(query, *req.MinPrice)
 	}
 	if req.MaxPrice != nil {
-		query = query.Where("price<?", req.MaxPrice)
+		query = p.productRepo.SearchByMaxPrice(query, *req.MaxPrice)
 	}
 	var total int64
-	query.Count(&total)
+	total = p.productRepo.GetCount(query)
 
-	type productWithRank struct {
-		models.Product
-		Rank float32 `gorm:"column:rank"`
-	}
-	var productsWithRank []productWithRank
-	if err := query.
-		Order("rank DESC , created_at DESC").
-		Preload("Category").
-		Preload("Images").
-		Offset(offset).
-		Limit(req.Limit).
-		Find(&productsWithRank).
-		Error; err != nil {
+	var productsWithRank []repositories.ProductWithRank
+	productsWithRank, err := p.productRepo.SearchResult(query, req.Limit, offset)
+	if err != nil {
 		return nil, nil, errors.New("error searching Products")
 	}
-
 	results := make([]dto.ProductSearchResult, len(productsWithRank))
 	for i := range productsWithRank {
 		results[i] = dto.ProductSearchResult{
