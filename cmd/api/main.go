@@ -69,9 +69,9 @@ func main() {
 
 	userRepo := repositories.NewUserRepository(db)
 	cartRepo := repositories.NewCartRepository(db)
-
+	productRepo := repositories.NewProductRepository(db)
 	authService := services.NewAuthService(cfg, *eventPubliser, userRepo, cartRepo)
-	productService := services.NewProductServices(db, &log)
+	productService := services.NewProductServices(productRepo, &log)
 	userServices := services.NewUserService(db)
 	cartService := services.NewCartService(db)
 	orderService := services.NewOrderService(db)

@@ -64,7 +64,7 @@ func (p *ProductRepository) CreateProduct(product *models.Product) (*models.Prod
 	return product, nil
 }
 
-func (p *ProductRepository) GetProductByID(id uint) (*models.Product, error) {
+func (p *ProductRepository) GetProduct(id uint) (*models.Product, error) {
 	var product models.Product
 	err := p.db.Preload("Category").Preload("Images").
 		Where("id = ?", id).First(&product).Error
